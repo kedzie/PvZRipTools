@@ -233,6 +233,60 @@ namespace PvZRip.Editor
             EditorApplication.Exit(0);
         }
 
+        // Batch entry point for rebuilding the bundles of the plants listed in build_only.txt from the project's
+        // CURRENT state, without re-importing anything (no ImportPlantFull, so hand-tuned prefabs, controllers and
+        // sounds are untouched) and without re-tagging - the bundle names already stored in the .meta files are used.
+        // For swapping one asset (e.g. the seed packet PNG under Assets/plantrip/<plant>/) and rebuilding.
+        // build_outdir.txt (optional) redirects the output; chunk-compressed (LZ4) like the other entry points.
+        public static void RebuildTaggedBundlesOnly()
+        {
+            string outputDir = "D:/PvZ2RipTest/bundles";
+            const string filterFile = "D:/PvZ2RipTest/build_only.txt";
+            const string outputDirFile = "D:/PvZ2RipTest/build_outdir.txt";
+
+            if (File.Exists(outputDirFile))
+            {
+                var firstLine = File.ReadAllLines(outputDirFile).Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0);
+                if (!string.IsNullOrEmpty(firstLine)) outputDir = firstLine;
+            }
+            if (!File.Exists(filterFile))
+            {
+                Debug.LogError("[PvZBundleBuilder] RebuildTaggedBundlesOnly needs build_only.txt (the plants to rebuild).");
+                EditorApplication.Exit(1);
+                return;
+            }
+
+            AssetDatabase.Refresh();
+            var builds = new List<AssetBundleBuild>();
+            foreach (var raw in File.ReadAllLines(filterFile).Select(l => l.Trim().ToLowerInvariant()).Where(l => l.Length > 0))
+            {
+                string bundleName = $"pvz{raw}bundle";
+                var members = AssetDatabase.GetAssetPathsFromAssetBundle(bundleName);
+                if (members.Length == 0)
+                {
+                    Debug.LogError($"[PvZBundleBuilder] '{bundleName}' has no tagged assets - nothing to build.");
+                    EditorApplication.Exit(1);
+                    return;
+                }
+                Debug.Log($"[PvZBundleBuilder] '{bundleName}': {members.Length} members");
+                builds.Add(new AssetBundleBuild { assetBundleName = bundleName, assetNames = members });
+            }
+
+            Directory.CreateDirectory(outputDir);
+            var manifest = BuildPipeline.BuildAssetBundles(
+                outputDir, builds.ToArray(),
+                BuildAssetBundleOptions.ForceRebuildAssetBundle | BuildAssetBundleOptions.ChunkBasedCompression,
+                BuildTarget.StandaloneWindows64);
+            if (manifest == null)
+            {
+                Debug.LogError("[PvZBundleBuilder] BuildAssetBundles failed - manifest is null.");
+                EditorApplication.Exit(1);
+                return;
+            }
+            Debug.Log($"[PvZBundleBuilder] Built {manifest.GetAllAssetBundles().Length} bundle(s) -> {outputDir}");
+            EditorApplication.Exit(0);
+        }
+
         // Batch entry point for ADDING a plant's extra effects (plants.json "effects", exported by
         // `rip_plant.py --effects-only`) to its bundle WITHOUT re-importing the plant: unlike
         // ImportAndBuildAllRipped it never calls ImportPlantFull, so the plant prefab, clips, controller, sounds
@@ -878,6 +932,19 @@ namespace PvZRip.Editor
                     ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", "animation");
                     break;
 
+                case "infinut":
+                    // plant (the projector lands, 30 frames) -> idle (healthy, loops) / damage / damage2 (loop; the
+                    // behaviour controller switches by health). When the hologram is spent: die -> projector_idle
+                    // (loops: only the projector is left) -> [controller, after PvZ2's 15 s] recover -> idle. The bulk
+                    // default would start in idle and send every one-shot back to it.
+                    SetDefaultState(controllerPath, "plant");
+                    ForceLoop(root, "damage", "damage2");
+                    ClearTransitions(controllerPath, "damage", "damage2", "projector_idle");
+                    RewireExit(controllerPath, "plant", "idle");
+                    RewireExit(controllerPath, "die", "projector_idle");
+                    RewireExit(controllerPath, "recover", "idle");
+                    break;
+
                 case "peanut":
                     // Two shots per cycle at full health and in the first damage tier ("attack" then
                     // "attack2"); the heavier tiers only have one attack clip. Each chain ends in
@@ -1353,6 +1420,8 @@ namespace PvZRip.Editor
             { "pvine", 30f },
             { "electric_peashooter", 30f },
             { "snappea", 30f },
+            // 2026-11-28 round: PvZ2's own 30 fps.
+            { "infinut", 30f },
         };
 
         // Plants whose export folder has projectile/projectile_hit art that the shipped bundle must NOT
@@ -1381,6 +1450,8 @@ namespace PvZRip.Editor
             { "electric_peashooter", new[] { "idle2", "idle3", "plantfood", "water" } },
             // Snap Pea: no idle fidgets, no Plant Food heads, no tube pose.
             { "snappea", new[] { "idle2", "idle3", "head_fire_pf_start", "head_fire_pf_loop", "head_fire_pf_end", "water" } },
+            // Infi-nut: the second idle fidget and the tube pose (the export has no Plant Food clip).
+            { "infinut", new[] { "idle2", "water" } },
         };
 
         // Plants whose PAM sounds are NOT baked into their clips (BakeSoundEventsForPlant leaves them out).

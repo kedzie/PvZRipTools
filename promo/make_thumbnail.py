@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.28')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '32'))
+VERSION = os.environ.get('PROMO_VERSION', '1.29')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '33'))
 
 W, H = 1280, 720
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -152,6 +152,7 @@ nshade = frame('nightshade', 'idle')
 sweetp = frame('sweetpotato', 'idle')
 coldsn = frame('cold_snapdragon', 'idle')
 stunion = frame('stunion', 'idle')
+infinut = frame('infinut', 'idle')
 pvine = frame('pvine', 'idle')
 elec = frame('electric_peashooter', 'idle')
 snappea = frame('snappea', 'idle')
@@ -214,6 +215,7 @@ place(canvas, prep(nshade, 128), 548, 718, (205, 120, 255), glow=18, glow_alpha=
 place(canvas, prep(sweetp, 120), 812, 716, (255, 170, 90))
 place(canvas, prep(coldsn, 136), 738, 716, (150, 225, 255), glow=18, glow_alpha=0.8)
 place(canvas, prep(stunion, 88), 602, 722, (190, 255, 120))
+place(canvas, prep(infinut, 118), 398, 716, (120, 230, 255), glow=18, glow_alpha=0.85)
 
 
 # chips

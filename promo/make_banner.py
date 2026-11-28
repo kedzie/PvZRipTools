@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.28')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '32'))
+VERSION = os.environ.get('PROMO_VERSION', '1.29')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '33'))
 
 W, H = 1300, 372
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -128,6 +128,7 @@ elec = frame('electric_peashooter', 'idle')
 snappea = frame('snappea', 'idle')
 coldsn = frame('cold_snapdragon', 'idle')
 stunion = frame('stunion', 'idle')
+infinut = frame('infinut', 'idle')
 
 
 def stroked(d, xy, text, font, fill, stroke, sw, shadow=0):
@@ -167,9 +168,9 @@ def build(with_text, out, title=True):
                (pmine, 44, (255, 170, 90), {}),
                (chard, 64, (200, 255, 140), {}), (nshade, 60, (205, 120, 255), dict(glow=12, glow_alpha=0.75)),
                (sweetp, 62, (255, 170, 90), {}), (coldsn, 66, (150, 225, 255), dict(glow=12, glow_alpha=0.8)),
-               (stunion, 56, (190, 255, 120), {}),
+               (stunion, 56, (190, 255, 120), {}), (infinut, 62, (120, 230, 255), dict(glow=14, glow_alpha=0.85)),
                (sour, 64, (255, 240, 90), {}), (pepper, 66, (255, 120, 80), dict(glow=12, glow_alpha=0.8))]
-        xs = [388 + i * 27 for i in range(len(row))] if title else [535 + i * 39 for i in range(len(row))]
+        xs = [388 + i * 26 for i in range(len(row))] if title else [535 + i * 39 for i in range(len(row))]
         if title:
             for k, ((im, h, col, kw), x) in enumerate(zip(row, xs)):
                 place(canvas, prep(im, int(h * 1.1)), x, 396 - (9 if k % 2 else 0), col, **kw)
