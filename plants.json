@@ -1307,7 +1307,16 @@
         175,
         124
       ]
-    }
+    },
+    "effects": [
+      {
+        "name": "underzombie",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/EFFECTS/GRIMROSE_UNDERZOMBIE_EFFECT/GRIMROSE_UNDERZOMBIE_EFFECT.PAM",
+        "labels": [
+          "animation"
+        ]
+      }
+    ]
   },
   {
     "name": "GUACODILE",
@@ -1813,7 +1822,25 @@
     "group_id": "PlantLaserBean_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_LASERBEAN.BNK",
     "projectile": null,
-    "seedpacket": null
+    "seedpacket": {
+      "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
+      "rect": [
+        1885,
+        2721,
+        104,
+        140
+      ]
+    },
+    "effects": [
+      {
+        "name": "beam",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/EFFECTS/LASERBEAN_LASER/LASERBEAN_LASER.PAM"
+      },
+      {
+        "name": "beam_hit",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/EFFECTS/LASERBEAN_LASER_HIT/LASERBEAN_LASER_HIT.PAM"
+      }
+    ]
   },
   {
     "name": "LAVAGUAVA",
@@ -3509,7 +3536,25 @@
         145,
         140
       ]
-    }
+    },
+    "effects": [
+      {
+        "name": "projectile_laser",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/ULTOMATO_PROJECTILE_LASER/ULTOMATO_PROJECTILE_LASER.PAM"
+      },
+      {
+        "name": "projectile_laser_start",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/ULTOMATO_PROJECTILE_LASER_START/ULTOMATO_PROJECTILE_LASER_START.PAM"
+      },
+      {
+        "name": "hit_fx",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/ULTOMATO_HIT_FX/ULTOMATO_HIT_FX.PAM"
+      },
+      {
+        "name": "transition_fx",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/ULTOMATO_TRANSITION_FX/ULTOMATO_TRANSITION_FX.PAM"
+      }
+    ]
   },
   {
     "name": "VAMPORCINI",

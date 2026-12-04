@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.29')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '33'))
+VERSION = os.environ.get('PROMO_VERSION', '1.30')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '39'))
 
 W, H = 1300, 372
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -129,6 +129,12 @@ snappea = frame('snappea', 'idle')
 coldsn = frame('cold_snapdragon', 'idle')
 stunion = frame('stunion', 'idle')
 infinut = frame('infinut', 'idle')
+guac = frame('guacodile', 'idle')
+hurri = frame('hurrikale', 'idle')
+wasabi = frame('wasabiwhip', 'idle')
+grim = frame('grimrose', 'idle')
+laserb = frame('laserbean', 'idle')
+ultom = frame('ultomato', 'idle3_1')
 
 
 def stroked(d, xy, text, font, fill, stroke, sw, shadow=0):
@@ -169,19 +175,24 @@ def build(with_text, out, title=True):
                (chard, 64, (200, 255, 140), {}), (nshade, 60, (205, 120, 255), dict(glow=12, glow_alpha=0.75)),
                (sweetp, 62, (255, 170, 90), {}), (coldsn, 66, (150, 225, 255), dict(glow=12, glow_alpha=0.8)),
                (stunion, 56, (190, 255, 120), {}), (infinut, 62, (120, 230, 255), dict(glow=14, glow_alpha=0.85)),
-               (sour, 64, (255, 240, 90), {}), (pepper, 66, (255, 120, 80), dict(glow=12, glow_alpha=0.8))]
-        xs = [388 + i * 26 for i in range(len(row))] if title else [535 + i * 39 for i in range(len(row))]
+               (sour, 64, (255, 240, 90), {}), (pepper, 66, (255, 120, 80), dict(glow=12, glow_alpha=0.8)),
+               # 1.30
+               (guac, 64, (150, 255, 120), {}), (hurri, 66, (170, 255, 190), dict(glow=12, glow_alpha=0.8)),
+               (wasabi, 62, (190, 255, 120), {}), (grim, 62, (255, 90, 120), dict(glow=12, glow_alpha=0.8)),
+               (laserb, 62, (255, 240, 90), dict(glow=14, glow_alpha=0.85)), (ultom, 70, (255, 110, 70), dict(glow=14, glow_alpha=0.85))]
+        xs = [388 + i * (598 / (len(row) - 1)) for i in range(len(row))] if title else [535 + i * 39 for i in range(len(row))]
         if title:
             for k, ((im, h, col, kw), x) in enumerate(zip(row, xs)):
                 place(canvas, prep(im, int(h * 1.1)), x, 396 - (9 if k % 2 else 0), col, **kw)
         else:
             # Nexus overlay version: two staggered rows in the open middle (the title text sits bottom-left
             # and the buttons bottom-right), bigger than the strip version.
-            back, front = row[:12], row[12:]
+            half = (len(row) + 1) // 2
+            back, front = row[:half], row[half:]
             for k, (im, h, col, kw) in enumerate(back):
-                place(canvas, prep(im, int(h * 1.25)), 366 + k * 58, 268, col, **kw)
+                place(canvas, prep(im, int(h * 1.25)), 366 + k * 44, 268, col, **kw)
             for k, (im, h, col, kw) in enumerate(front):
-                place(canvas, prep(im, int(h * 1.25)), 394 + k * 58, 326, col, **kw)
+                place(canvas, prep(im, int(h * 1.25)), 388 + k * 44, 326, col, **kw)
         # the last chip is the game-mode list, on two lines (it now also names the 100x conveyor belt)
         chips = [str(PLANT_COUNT) + ' NEW PLANTS', 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
         cf = ImageFont.truetype(FONT, 16 if title else 19)

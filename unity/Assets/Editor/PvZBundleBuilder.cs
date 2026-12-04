@@ -945,6 +945,61 @@ namespace PvZRip.Editor
                     RewireExit(controllerPath, "recover", "idle");
                     break;
 
+                // ---- 2026-12-03 round ----
+                case "guacodile":
+                    // idle default (loops), attack (the spit) -> idle, special2 (the leap, the controller removes the
+                    // plant on its start_motion event) -> idle (bulk default). The avocado pit's flight clip is a
+                    // looping spin; the chewing croc is its own effect prefab (effects/chomp), a 12-frame loop.
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", "animation");
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/effects/chomp", "special2_projectile");
+                    break;
+
+                case "bombegranate":
+                    // The seed clusters it leaves behind (drawn by CC2's BombegranateSeeds from a copy of the plant's skin):
+                    // seed_land -> seed_idle (loops until a zombie sets it off) -> [code] seed_attack. The bulk default would
+                    // send seed_land to the plant's own idle.
+                    ForceLoop(root, "seed_idle");
+                    ClearTransitions(controllerPath, "seed_idle");
+                    RewireExit(controllerPath, "seed_land", "seed_idle");
+                    // 2026-12-04: the seeds are Bombegranates planted in a seed state (CC2 BombegranateBehaviorController): the controller
+                    // plays seed_land; seed_attack carries an OwnerDie event (OwnerDieClips), so the spent seed removes itself.
+                    break;
+
+                case "laserbean":
+                    // idle default, attack (one use_action at +5: the beam) -> idle (bulk default). The beam and its hit
+                    // burst are effect prefabs (effects/beam, effects/beam_hit): one-shot clips, no loop.
+                    break;
+
+                case "ultomato":
+                    // Stackable (1-3 stages, like Peapod's heads): idleN_1 (loops) and attackN_start -> attackN_loop (loops
+                    // while the beam is on; the controller times it) -> [controller] attackN_end -> idleN_1, per stage N.
+                    // The bulk default would send every one-shot back to stage 1's idle.
+                    SetDefaultState(controllerPath, "idle1_1");
+                    for (int stage = 1; stage <= 3; stage++)
+                    {
+                        ForceLoop(root, $"idle{stage}_1", $"attack{stage}_loop");
+                        ClearTransitions(controllerPath, $"attack{stage}_loop");
+                        RewireExit(controllerPath, $"attack{stage}_start", $"attack{stage}_loop");
+                        RewireExit(controllerPath, $"attack{stage}_end", $"idle{stage}_1");
+                    }
+                    break;
+
+                case "hurrikale":
+                case "wasabiwhip":
+                    // Hurrikale: idle default, attack -> idle (the plant is removed by OwnerDie before that). Wasabi Whip:
+                    // idle default, attack..attack5 -> idle (bulk default); the controller starts the next one.
+                    break;
+
+                case "grimrose":
+                    // idle default -> [controller, a zombie in the lane] attack_start -> attack_loop (loops: the vine
+                    // travels) -> [controller, after the vine's time] attack_end (the use_action is the kill) ->
+                    // disappear (OwnerDie removes the plant). The bulk default would send every one-shot back to idle.
+                    ForceLoop(root, "attack_loop");
+                    ClearTransitions(controllerPath, "attack_loop");
+                    RewireExit(controllerPath, "attack_start", "attack_loop");
+                    RewireExit(controllerPath, "attack_end", "disappear");
+                    break;
+
                 case "peanut":
                     // Two shots per cycle at full health and in the first damage tier ("attack" then
                     // "attack2"); the heavier tiers only have one attack clip. Each chain ends in
@@ -1309,12 +1364,24 @@ namespace PvZRip.Editor
             // burrow_attack02 = 3 use_action (peas, for zombies it cannot eat), burrow_attack03 = eat_action only,
             // head_fire = fire_action (the head leaves).
             { "snappea", l => l == "burrow_attack01" || l == "burrow_attack02" || l == "burrow_attack03" || l == "head_fire" },
+            // 2026-12-03 round (Guacodile): "attack" has one use_action at +35 (the pit leaves the mouth); "special2" (the
+            // self-launching leap) has a start_motion at +9, the moment the croc leaves the tile.
+            { "guacodile", l => l == "attack" || l == "special2" },
+            // Hurrikale: one use_action at +13 of the 84-frame attack clip (the gust).
+            { "hurrikale", l => l == "attack" },
+            // Wasabi Whip: one use_special at +4 of each of the five whip clips (attack3 has a second at +9).
+            { "wasabiwhip", l => l.StartsWith("attack") },
+            // Grimrose: one use_action at +17 of the 42-frame attack_end clip (the vine takes the zombie).
+            { "grimrose", l => l == "attack_end" },
+            // Laser Bean: one use_action at +5 of the 20-frame attack clip (the beam leaves).
+            { "laserbean", l => l == "attack" },
         };
 
         // Plants whose launch events come ONLY from the listed PAM commands (not from use_action*/use_special).
         static readonly Dictionary<string, string[]> ExclusiveLaunchCommands = new Dictionary<string, string[]>
         {
             { "snappea", new[] { "use_action", "eat_action", "fire_action" } },
+            { "guacodile", new[] { "use_action", "start_motion" } },
         };
 
         // Plants whose launch moment is the frame of a PlaySample event (the PAM has no use_action there):
@@ -1362,12 +1429,15 @@ namespace PvZRip.Editor
             { "goldbloom", "attack" },
             { "chillypepper", "attack" },
             // A trailing * matches every clip whose label starts with the text before it.
-            { "bombegranate", "attack*" },
+            { "bombegranate", "attack*,seed_attack" },
             { "stallia", "attack" },
             // Primal Potato Mine: the potato is spent when its attack clip ends (the blast is an ExecuteAttack event).
             { "primal_potatomine", "attack" },
             // 2026-11-25 round: Stunion is spent when its burp has played out. (Nightshade and Chard Guard are never removed.)
             { "stunion", "attack" },
+            // 2026-12-03 round: Hurrikale is spent when its gust has played out; Grimrose when it has withered away.
+            { "hurrikale", "attack" },
+            { "grimrose", "disappear" },
         };
 
         static bool MatchesClipLabel(string pattern, string label)
@@ -1422,6 +1492,13 @@ namespace PvZRip.Editor
             { "snappea", 30f },
             // 2026-11-28 round: PvZ2's own 30 fps.
             { "infinut", 30f },
+            // 2026-12-03 round: PvZ2's own 30 fps.
+            { "guacodile", 30f },
+            { "hurrikale", 30f },
+            { "wasabiwhip", 30f },
+            { "grimrose", 30f },
+            { "laserbean", 30f },
+            { "ultomato", 30f },
         };
 
         // Plants whose export folder has projectile/projectile_hit art that the shipped bundle must NOT
@@ -1452,6 +1529,16 @@ namespace PvZRip.Editor
             { "snappea", new[] { "idle2", "idle3", "head_fire_pf_start", "head_fire_pf_loop", "head_fire_pf_end", "water" } },
             // Infi-nut: the second idle fidget and the tube pose (the export has no Plant Food clip).
             { "infinut", new[] { "idle2", "water" } },
+            // Guacodile: no idle fidgets, no Plant Food, no tube pose; "special2_projectile" is the chomp effect prefab's clip (from the same frames).
+            { "guacodile", new[] { "idle2", "idle3", "plantfood", "special2_projectile", "water" } },
+            // Hurrikale: no idle fidget (the export has no Plant Food clip and no tube pose). Wasabi Whip: no fidgets, no Plant
+            // Food, no tube pose. Grimrose: no fidget, no Plant Food, no "rearm" (its re-arming after Plant Food), no tube pose.
+            { "hurrikale", new[] { "idle2" } },
+            { "wasabiwhip", new[] { "idle2", "idle3", "plantfood_on", "plantfood", "plantfood_off", "water" } },
+            { "grimrose", new[] { "idle2", "plantfood_start", "plantfood_loop", "plantfood_end", "rearm", "water" } },
+            { "laserbean", new[] { "idle2", "plantfood_on", "plantfood", "plantfood_off", "water" } },
+            // Ultomato: only the first idle of each stage (the second ones are rare variants), no Plant Food, no tube pose.
+            { "ultomato", new[] { "idle1_2", "idle2_2", "idle3_2", "idle3_3", "plantfood", "water" } },
         };
 
         // Plants whose PAM sounds are NOT baked into their clips (BakeSoundEventsForPlant leaves them out).
@@ -1488,6 +1575,13 @@ namespace PvZRip.Editor
                 // bank holds the same three breath variants Snapdragon's event 952945927 uses (168056390 / 320177576 /
                 // 698354664, ~2.1 s each). The second variant on the breath frame (use_action, +11): a GUESS, not data.
                 { "cold_snapdragon", new[] { ("plant/attack/attack.anim", 11, 320177576) } },
+                // Guacodile: the chewing croc's loop (effects/chomp, 12 frames) carries the PAM's JawSnap_End at +4
+                // (Play_Plant_Guacodile_JawSnap_End, wem 782585501); the effect is not a plant clip, so the baker
+                // does not reach it. JawSnap_Start (+2, +8) resolves to nothing.
+                { "guacodile", new[] { ("effects/chomp/special2_projectile/special2_projectile.anim", 4, 782585501) } },
+                // Laser Bean's PAM has no PlaySample: its shot sound belongs to the data's projectile action. The 0.7 s wem
+                // of its two is the shot (the 3 s one is plant food); it goes on the beam's use_action frame (+5).
+                { "laserbean", new[] { ("plant/attack/attack.anim", 5, 627329300) } },
                 // Spring Bean: the PAM has no sound commands at all; its bank has three events with one sound each
                 // (ids 491487756 -> 860752607 3.6 s, 3154183810 -> 940351724 0.84 s, 3525874005 -> 633182573 1.1 s).
                 // ASSIGNED BY LENGTH, NOT BY EAR: the short squish on the wind-up (attack), the boing on the spring
@@ -1716,7 +1810,7 @@ namespace PvZRip.Editor
                         Debug.LogWarning($"[BakeSound] {plantName}/{anim.label}: opted in to ExecuteAttack but the PAM has no use_action/use_special marker.");
                 }
 
-                bool ownerDie = OwnerDieClips.TryGetValue(plantName, out var dieLabel) && MatchesClipLabel(dieLabel, anim.label);
+                bool ownerDie = OwnerDieClips.TryGetValue(plantName, out var dieLabel) && dieLabel.Split(',').Any(pattern => MatchesClipLabel(pattern, anim.label));
 
                 var summary = ReplaceSoundEvents(plantName, clipPath, wanted, launchFrames, ownerDie);
                 if (summary == null)

@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.29')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '33'))
+VERSION = os.environ.get('PROMO_VERSION', '1.30')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '39'))
 
 W, H = 1280, 720
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
