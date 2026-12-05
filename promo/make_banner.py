@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.30')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '39'))
+VERSION = os.environ.get('PROMO_VERSION', '1.31')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '54'))
 
 W, H = 1300, 372
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -135,6 +135,22 @@ wasabi = frame('wasabiwhip', 'idle')
 grim = frame('grimrose', 'idle')
 laserb = frame('laserbean', 'idle')
 ultom = frame('ultomato', 'idle3_1')
+# 1.31 (15 new plants; the idle frame is the first of the clip where a later one has smoke / bubbles)
+thyme = frame('thymewarp', 'idle')
+chilib = frame('chilibean', 'idle')
+thistle = frame('homingthistle', 'idle')
+sling = frame('slingpea', 'idle')
+hammer = frame('hammeruit', 'idle1_1')
+sunb = frame('sunbean', 'idle', 0)
+brocc = frame('blockoli', 'idle')
+amortar = frame('applemortar', 'idle')
+lava = frame('lavaguava', 'idle', 0)
+darti = frame('dartichoke', 'idle')
+puff = frame('puffball', 'idle')
+boomb = frame('boomberry', 'idle')
+hdate = frame('hotdate', 'idle', 0)
+kiwi = frame('kiwibeast', 'idle_stage3_')
+ghostp = frame('ghostpepper', 'idle')
 
 
 def stroked(d, xy, text, font, fill, stroke, sw, shadow=0):
@@ -154,47 +170,29 @@ def build(with_text, out, title=True):
             ref_ribbon(canvas, W / 2, 180, 76, 44, pad=26, gap=20)
         d = ImageDraw.Draw(canvas)
         # right flank (back to front)
-        place(canvas, prep(wallnut, 118), 990, 372, (200, 170, 120))
-        place(canvas, prep(endur, 150, flip=True), 1062, 372, (255, 215, 90))
+        place(canvas, prep(brocc, 138), 1086, 372, (150, 255, 120))
+        place(canvas, prep(kiwi, 102), 1002, 372, (200, 150, 90))
         place(canvas, prep(bamboo, 250, flip=True), 1205, 376, (140, 255, 140), glow=20, glow_alpha=0.7)
         # left flank
-        place(canvas, prep(peapod, 138), 350, 372, (150, 255, 120))
-        place(canvas, prep(celery, 178), 238, 372, (200, 255, 120))
+        place(canvas, prep(amortar, 182), 232, 372, (255, 110, 90))
         place(canvas, prep(fire, 238), 92, 372, (255, 150, 40), glow=20, glow_alpha=0.75)
-        # small plants under the chips (ybottom includes ~34px glow padding)
-        row = [(tumble, 62, (255, 220, 120), {}), (peanut, 62, (255, 200, 110), {}),
-               (mega, 56, (255, 215, 90), {}), (psun, 62, (255, 230, 90), {}),
-               (gold, 62, (255, 215, 60), {}), (chilly, 74, (140, 220, 255), dict(glow=12, glow_alpha=0.8)),
-               (bombe, 60, (255, 90, 90), {}), (exnut, 68, (190, 190, 200), {}),
-               (dusk, 70, (205, 120, 255), dict(glow=12, glow_alpha=0.75)),
-               (stallia, 60, (205, 120, 255), dict(glow=10, glow_alpha=0.75)),
-               (ice, 52, (150, 225, 255), dict(glow=12, glow_alpha=0.8)),
-               (aloe, 62, (170, 255, 190), {}), (snap, 62, (255, 190, 90), {}),
-               (sbean, 60, (170, 255, 90), {}), (peapr, 58, (170, 255, 120), {}),
-               (pmine, 44, (255, 170, 90), {}),
-               (chard, 64, (200, 255, 140), {}), (nshade, 60, (205, 120, 255), dict(glow=12, glow_alpha=0.75)),
-               (sweetp, 62, (255, 170, 90), {}), (coldsn, 66, (150, 225, 255), dict(glow=12, glow_alpha=0.8)),
-               (stunion, 56, (190, 255, 120), {}), (infinut, 62, (120, 230, 255), dict(glow=14, glow_alpha=0.85)),
-               (sour, 64, (255, 240, 90), {}), (pepper, 66, (255, 120, 80), dict(glow=12, glow_alpha=0.8)),
-               # 1.30
-               (guac, 64, (150, 255, 120), {}), (hurri, 66, (170, 255, 190), dict(glow=12, glow_alpha=0.8)),
-               (wasabi, 62, (190, 255, 120), {}), (grim, 62, (255, 90, 120), dict(glow=12, glow_alpha=0.8)),
-               (laserb, 62, (255, 240, 90), dict(glow=14, glow_alpha=0.85)), (ultom, 70, (255, 110, 70), dict(glow=14, glow_alpha=0.85))]
-        xs = [388 + i * (598 / (len(row) - 1)) for i in range(len(row))] if title else [535 + i * 39 for i in range(len(row))]
+        # 1.31: the other new plants under the chips (ybottom includes ~34px glow padding)
+        row = [(thyme, 66, (120, 230, 255), dict(glow=12, glow_alpha=0.8)), (chilib, 62, (255, 120, 80), {}),
+               (sling, 48, (170, 255, 120), {}), (hammer, 74, (205, 120, 255), dict(glow=12, glow_alpha=0.75)),
+               (sunb, 78, (255, 240, 90), dict(glow=14, glow_alpha=0.85)), (lava, 72, (255, 150, 60), {}),
+               (darti, 66, (170, 255, 120), {}), (boomb, 76, (255, 90, 90), {}),
+               (puff, 40, (205, 120, 255), dict(glow=12, glow_alpha=0.75))]
         if title:
+            xs = [392 + i * 66 for i in range(len(row))]
             for k, ((im, h, col, kw), x) in enumerate(zip(row, xs)):
-                place(canvas, prep(im, int(h * 1.1)), x, 396 - (9 if k % 2 else 0), col, **kw)
+                place(canvas, prep(im, int(h * 1.12)), x, 396 - (9 if k % 2 else 0), col, **kw)
         else:
-            # Nexus overlay version: two staggered rows in the open middle (the title text sits bottom-left
-            # and the buttons bottom-right), bigger than the strip version.
-            half = (len(row) + 1) // 2
-            back, front = row[:half], row[half:]
-            for k, (im, h, col, kw) in enumerate(back):
-                place(canvas, prep(im, int(h * 1.25)), 366 + k * 44, 268, col, **kw)
-            for k, (im, h, col, kw) in enumerate(front):
-                place(canvas, prep(im, int(h * 1.25)), 388 + k * 44, 326, col, **kw)
+            # Nexus overlay version: a zigzag of two staggered rows in the open middle (the title text sits
+            # bottom-left and the buttons bottom-right), bigger than the strip version.
+            for k, (im, h, col, kw) in enumerate(row):
+                place(canvas, prep(im, int(h * 1.5)), 375 + k * 66, 398 if k % 2 else 354, col, **kw)
         # the last chip is the game-mode list, on two lines (it now also names the 100x conveyor belt)
-        chips = [str(PLANT_COUNT) + ' NEW PLANTS', 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
+        chips = ['15 NEW PLANTS!\n' + str(PLANT_COUNT) + ' PLANTS IN ALL', 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
         cf = ImageFont.truetype(FONT, 16 if title else 19)
         LH = 18 if title else 21
         EX = 0     # no spray-painted '+' any more: the list says VERSUS+
@@ -209,16 +207,16 @@ def build(with_text, out, title=True):
             h = 32 + (LH if title else 24) * (len(lines) - 1)
             if not title:
                 # Nexus overlay version: the chips are a centred column at the top middle
-                cx, cy = W / 2 - w / 2, 22 + ci * 42
+                cx, cy = W / 2 - w / 2, 22 + sum(42 + 24 * (c2.count('\n')) for c2 in chips[:ci])
             top = cy - (h - 32) / 2 if title else cy
             chip = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-            ImageDraw.Draw(chip).rounded_rectangle((cx, top, cx + w, top + h), radius=16, fill=(255, 255, 255, 235),
-                                                     outline=(22, 80, 30, 255), width=3)
+            ImageDraw.Draw(chip).rounded_rectangle((cx, top, cx + w, top + h), radius=16, fill=(255, 232, 70, 245) if ci == 0 else (255, 255, 255, 235),
+                                                     outline=(110, 50, 6, 255) if ci == 0 else (22, 80, 30, 255), width=3)
             canvas.alpha_composite(chip)
             d = ImageDraw.Draw(canvas)
             step = LH if title else 24
             for li, line in enumerate(lines):
-                d.text((cx + (w - ex) / 2, top + h / 2 + (li - (len(lines) - 1) / 2) * step + 1), line, font=cf, fill=(22, 80, 30), anchor='mm')
+                d.text((cx + (w - ex) / 2, top + h / 2 + (li - (len(lines) - 1) / 2) * step + 1), line, font=cf, fill=(110, 40, 6) if ci == 0 else (22, 80, 30), anchor='mm')
             if title:
                 cx += w + gap
         hypno_group(canvas, [('BucketHeadZombie', 74, -6, 44, 52), ('ConeheadZombie', 74, 4, 114, 46),
@@ -229,10 +227,10 @@ def build(with_text, out, title=True):
                              ('Zomboni', 58, 5, 1092 - (0 if title else 30), 46), ('ZombieBobsledTeam', 58, -4, 1148 - (0 if title else 30), 50),
                              ('VP31', 66, 4, 1204 - (0 if title else 30), 46), ('VP34', 66, -4, 1260 - (0 if title else 30), 50),
                              ('Gargantuar', 58, -4, 896 - (0 if title else 30), 128), ('VP30', 58, 5, 952 - (0 if title else 30), 134)])
-        # the three new plants ride an angled conveyor belt in the lower right (drawn last, on top)
+        # three more of the new plants ride an angled conveyor belt in the lower right (drawn last, on top)
         belt_group(canvas, 1172, 334, 290, 22, 9,
-                   [(snappea, 56, (190, 255, 120), {}, 0.34), (elec, 66, (120, 220, 255), dict(glow=14, glow_alpha=0.85), 0.62),
-                    (pvine, 30, (150, 255, 120), {}, 0.88)], place, prep,
+                   [(ghostp, 62, (190, 230, 255), dict(glow=14, glow_alpha=0.85), 0.27), (hdate, 70, (255, 130, 160), {}, 0.52),
+                    (thistle, 56, (255, 120, 190), dict(glow=12, glow_alpha=0.8), 0.78)], place, prep,
                    extras=[(hypno_tile('ConeheadZombie', 46, -4), 0.1, 30)])
     else:
         # plants only, spread across the strip; Nexus overlays its own title

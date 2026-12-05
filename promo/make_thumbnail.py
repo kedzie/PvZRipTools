@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.30')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '39'))
+VERSION = os.environ.get('PROMO_VERSION', '1.31')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '54'))
 
 W, H = 1280, 720
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -125,37 +125,22 @@ canvas = bg.copy()
 
 fire = frame('firepeashooter', 'idle')
 bamboo = frame('bamboospartan', 'idle')
-endur = frame('endurian', 'idle', 0)
-celery = frame('celerystalker', 'idle')
-tumble = frame('tumbleweed', 'idle3_1')
-ice = frame('iceweed', 'stage1_idle1')
-dusk = frame('dusklobber', 'idle')
-wallnut = frame('primal_wallnut', 'damage')
-peanut = frame('peanut', 'idle')
-peapod = frame('peapod', 'idle5')
-psun = frame('primal_sunflower', 'idle')
-gold = frame('goldbloom', 'idle')
-chilly = frame('chillypepper', 'idle')
-bombe = frame('bombegranate', 'idle')
-exnut = frame('explodeonut', 'idle')
-stallia = frame('stallia', 'idle3')
-mega = frame('megagatling', 'idle')
-aloe = frame('aloe', 'idle')
-snap = frame('snapdragon', 'idle')
-sbean = frame('springbean', 'idle')
-peapr = frame('primal_peashooter', 'idle')
-pmine = frame('primal_potatomine', 'idle')
-chard = frame('chardguard', 'idle_leaves3')
-sour = frame('sourshot', 'idle')
-pepper = frame('pepperpult', 'idle')
-nshade = frame('nightshade', 'idle')
-sweetp = frame('sweetpotato', 'idle')
-coldsn = frame('cold_snapdragon', 'idle')
-stunion = frame('stunion', 'idle')
-infinut = frame('infinut', 'idle')
-pvine = frame('pvine', 'idle')
-elec = frame('electric_peashooter', 'idle')
-snappea = frame('snappea', 'idle')
+# 1.31: the 15 new plants (the idle frame is the first of the clip where a later one has smoke / bubbles)
+thyme = frame('thymewarp', 'idle')
+chilib = frame('chilibean', 'idle')
+thistle = frame('homingthistle', 'idle')
+sling = frame('slingpea', 'idle')
+hammer = frame('hammeruit', 'idle1_1')
+sunb = frame('sunbean', 'idle', 0)
+brocc = frame('blockoli', 'idle')
+amortar = frame('applemortar', 'idle')
+lava = frame('lavaguava', 'idle', 0)
+darti = frame('dartichoke', 'idle')
+puff = frame('puffball', 'idle')
+boomb = frame('boomberry', 'idle')
+hdate = frame('hotdate', 'idle', 0)
+kiwi = frame('kiwibeast', 'idle_stage3_')
+ghostp = frame('ghostpepper', 'idle')
 
 
 # ---------- text ----------
@@ -185,49 +170,31 @@ ref_ribbon(canvas, W / 2, 330, 132, 82, pad=40, gap=34)
 d = ImageDraw.Draw(canvas)
 
 # plants: in front of the title ribbon, behind the chips. Crowded on purpose - back row first so
-# heads peek out from behind the front row.
-place(canvas, prep(wallnut, 150), 905, 672, (200, 170, 120))
-place(canvas, prep(dusk, 150), 600, 668, (205, 120, 255), glow=22, glow_alpha=0.75)
-place(canvas, prep(psun, 125), 705, 668, (255, 230, 90))
-place(canvas, prep(gold, 112), 500, 668, (255, 215, 60))
-place(canvas, prep(endur, 200, flip=True), 1030, 696, (255, 215, 90))
-place(canvas, prep(peapod, 190), 392, 700, (150, 255, 120))
-place(canvas, prep(celery, 215), 262, 694, (200, 255, 120))
+# heads peek out from behind the front row. 11 of the 15 new plants stand here, 4 ride the belt.
+place(canvas, prep(amortar, 170), 298, 722, (255, 110, 90))
+place(canvas, prep(brocc, 154), 428, 722, (150, 255, 120))
+place(canvas, prep(lava, 146), 560, 722, (255, 150, 60))
+place(canvas, prep(kiwi, 132), 676, 722, (200, 150, 90))
+place(canvas, prep(boomb, 124), 782, 722, (255, 90, 90))
+place(canvas, prep(sunb, 120), 366, 746, (255, 240, 90), glow=20, glow_alpha=0.85)
+place(canvas, prep(hammer, 108), 492, 746, (205, 120, 255), glow=20, glow_alpha=0.75)
+place(canvas, prep(darti, 90), 612, 746, (170, 255, 120))
+place(canvas, prep(chilib, 92), 722, 746, (255, 120, 80))
+place(canvas, prep(sling, 56), 812, 748, (170, 255, 120))
 place(canvas, prep(bamboo, 345, flip=True), 1165, 704, (140, 255, 140), glow=24, glow_alpha=0.7)
 place(canvas, prep(fire, 335), 105, 702, (255, 150, 40), glow=24, glow_alpha=0.75)
-place(canvas, prep(ice, 80), 805, 706, (150, 225, 255), glow=20, glow_alpha=0.8)
-place(canvas, prep(tumble, 105), 548, 708, (255, 220, 120))
-place(canvas, prep(chilly, 150), 748, 700, (140, 220, 255), glow=20, glow_alpha=0.8)
-place(canvas, prep(exnut, 120), 868, 704, (190, 190, 200))
-place(canvas, prep(mega, 100), 452, 708, (255, 215, 90))
-place(canvas, prep(bombe, 92), 582, 712, (255, 90, 90))
-place(canvas, prep(stallia, 96), 700, 712, (205, 120, 255), glow=16, glow_alpha=0.75)
-place(canvas, prep(snap, 150), 650, 706, (255, 190, 90))
-place(canvas, prep(aloe, 120), 515, 712, (170, 255, 190))
-place(canvas, prep(sbean, 112), 765, 714, (170, 255, 90))
-place(canvas, prep(peapr, 118), 835, 714, (170, 255, 120))
-place(canvas, prep(pmine, 66), 625, 716, (255, 170, 90))
-place(canvas, prep(peanut, 112), 660, 708, (255, 200, 110))
-place(canvas, prep(chard, 150), 478, 706, (200, 255, 140))
-place(canvas, prep(sour, 124), 630, 722, (255, 240, 90))
-place(canvas, prep(pepper, 132), 706, 724, (255, 120, 80), glow=18, glow_alpha=0.8)
-place(canvas, prep(nshade, 128), 548, 718, (205, 120, 255), glow=18, glow_alpha=0.75)
-place(canvas, prep(sweetp, 120), 812, 716, (255, 170, 90))
-place(canvas, prep(coldsn, 136), 738, 716, (150, 225, 255), glow=18, glow_alpha=0.8)
-place(canvas, prep(stunion, 88), 602, 722, (190, 255, 120))
-place(canvas, prep(infinut, 118), 398, 716, (120, 230, 255), glow=18, glow_alpha=0.85)
 
 
 # chips
-chips = [str(PLANT_COUNT) + ' NEW PLANTS', 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
+chips = ['15 NEW PLANTS!\n' + str(PLANT_COUNT) + ' PLANTS IN ALL', 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
 cf = fit('', 23)
 LH = 27
 EX = 0     # no spray-painted '+' any more: the list says VERSUS+
 wid = lambda c: max(d.textlength(l, font=cf) for l in c.split('\n'))
 total = sum(wid(c) + 44 for c in chips) + EX + 18 * (len(chips) - 1)
 cx = W / 2 - total / 2 - 44
-cy = 476
-for c in chips:
+cy = 466
+for ci, c in enumerate(chips):
     ex = EX if c == chips[-1] else 0
     w = wid(c) + 44 + ex
     lines = c.split('\n')
@@ -235,11 +202,12 @@ for c in chips:
     top = cy - (h - 46) / 2
     chip = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     cd = ImageDraw.Draw(chip)
-    cd.rounded_rectangle((cx, top, cx + w, top + h), radius=23, fill=(255, 255, 255, 235), outline=(22, 80, 30, 255), width=3)
+    cd.rounded_rectangle((cx, top, cx + w, top + h), radius=23, fill=(255, 232, 70, 245) if ci == 0 else (255, 255, 255, 235),
+                          outline=(110, 50, 6, 255) if ci == 0 else (22, 80, 30, 255), width=3)
     canvas.alpha_composite(chip)
     d = ImageDraw.Draw(canvas)
     for li, line in enumerate(lines):
-        d.text((cx + (w - ex) / 2, top + h / 2 + (li - (len(lines) - 1) / 2) * LH + 1), line, font=cf, fill=(22, 80, 30), anchor='mm')
+        d.text((cx + (w - ex) / 2, top + h / 2 + (li - (len(lines) - 1) / 2) * LH + 1), line, font=cf, fill=(110, 40, 6) if ci == 0 else (22, 80, 30), anchor='mm')
     cx += w + 18
 
 hypno_group(canvas, [('ConeheadZombie', 100, -5, 52, 78), ('Zombie', 100, 4, 142, 72),
@@ -251,11 +219,12 @@ hypno_group(canvas, [('ConeheadZombie', 100, -5, 52, 78), ('Zombie', 100, 4, 142
                      ('ZombieBobsledTeam', 70, -4, 1242, 132),
                      ('Gargantuar', 60, 4, 1200, 200), ('VP30', 60, -5, 1258, 206)])
 
-# the three new plants ride an angled conveyor belt in the lower right, in front of the right-hand plants
-belt_group(canvas, 1090, 656, 380, 38, 13,
-           [(snappea, 108, (190, 255, 120), {}, 0.33), (elec, 114, (120, 220, 255), dict(glow=20, glow_alpha=0.85), 0.59),
-            (pvine, 56, (150, 255, 120), {}, 0.85)], place, prep,
-           extras=[(hypno_tile('ConeheadZombie', 84, -4), 0.1, 52)])
+# five more of the new plants ride an angled conveyor belt in the lower right, in front of the right-hand plants
+belt_group(canvas, 1086, 656, 410, 38, 13,
+           [(ghostp, 104, (190, 230, 255), dict(glow=20, glow_alpha=0.85), 0.27), (hdate, 118, (255, 130, 160), {}, 0.45),
+            (thistle, 92, (255, 120, 190), dict(glow=18, glow_alpha=0.8), 0.65), (thyme, 70, (120, 230, 255), dict(glow=16, glow_alpha=0.8), 0.79),
+            (puff, 40, (205, 120, 255), dict(glow=14, glow_alpha=0.75), 0.9)],
+           place, prep, extras=[(hypno_tile('ConeheadZombie', 84, -4), 0.06, 52)])
 
 canvas.convert('RGB').save(OUT, quality=95)
 print('saved', OUT, canvas.size)

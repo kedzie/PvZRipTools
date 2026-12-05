@@ -272,7 +272,11 @@ class PamAsset:
             counted = [(lbl, gi) for lbl, gi in frame_list if bboxes[gi] is not None]
         lowest = None
         if anchor == "standing":
-            standing = [bboxes[gi][3] for lbl, gi in counted if "idle" in lbl.lower()]
+            # PAM_ANCHOR_CLIPS (plants.json "anchor_clips"): exact clip labels that define the ground line, for a plant whose
+            # idle fidgets carry an aura / glow that reaches far below its feet (Dartichoke's idle3) and would lift it off the ground.
+            only = [c.strip().lower() for c in os.environ.get("PAM_ANCHOR_CLIPS", "").split(",") if c.strip()]
+            standing = [bboxes[gi][3] for lbl, gi in counted
+                        if (lbl.lower() in only if only else "idle" in lbl.lower())]
             if standing:
                 lowest = max(standing)
             elif counted:

@@ -49,13 +49,13 @@ def run_popstudio_decode_pam(pam_file: Path):
 
 
 def run_pam_compositor(pam_json, resources_json, atlas_png, group_id, out_dir: Path, skip_image_suffix: str = "",
-                       anchor: str = "standing"):
+                       anchor: str = "standing", anchor_clips: str = ""):
     out_dir.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(
         ["python3", str(PAM_COMPOSITOR), str(pam_json), str(resources_json), str(atlas_png), group_id,
          "--all", str(out_dir), "--anchor", anchor],
         capture_output=True, text=True,
-        env={**os.environ, "PAM_SKIP_IMAGE_SUFFIX": skip_image_suffix},
+        env={**os.environ, "PAM_SKIP_IMAGE_SUFFIX": skip_image_suffix, "PAM_ANCHOR_CLIPS": anchor_clips},
     )
     if result.returncode != 0:
         raise RuntimeError(f"pam_compositor failed: {result.stdout}\n{result.stderr}")
@@ -194,7 +194,8 @@ def rip_plant(entry: dict) -> dict:
     frames_dir = plant_work / "frames"
     compositor_msg = run_pam_compositor(pam_json, entry["resources_json"], entry["atlas_png"],
                                          entry["group_id"], frames_dir,
-                                         skip_image_suffix=entry.get("skip_image_suffix", ""))
+                                         skip_image_suffix=entry.get("skip_image_suffix", ""),
+                                         anchor_clips=",".join(entry.get("anchor_clips", [])))
 
     wem_dir = plant_work / "wem"
     try:
@@ -235,9 +236,11 @@ def rip_plant(entry: dict) -> dict:
             try:
                 hit_pam_json = run_popstudio_decode_pam(Path(projectile["impact_pam"]))
                 hit_frames = plant_work / "projectile_hit_frames"
+                # The impact art can be in yet another atlas than the projectile's (Sling Pea's splat is in LEVELCOMMON):
+                # optional "impact_atlas_png"/"impact_group_id" in the projectile block.
                 impact_msg = run_pam_compositor(hit_pam_json, entry["resources_json"],
-                                                  projectile.get("atlas_png", entry["atlas_png"]),
-                                                  projectile.get("group_id", entry["group_id"]), hit_frames, anchor="lowest")
+                                                  projectile.get("impact_atlas_png", projectile.get("atlas_png", entry["atlas_png"])),
+                                                  projectile.get("impact_group_id", projectile.get("group_id", entry["group_id"])), hit_frames, anchor="lowest")
                 shutil.copytree(hit_frames, export_dir / "projectile_hit" / "frames")
             except Exception as e:
                 impact_msg = f"FAILED: {e}"

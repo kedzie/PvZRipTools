@@ -169,6 +169,7 @@ namespace PvZRip.Editor
                     // Extra effects the plant spawns on its own (plants.json "effects"), each its own prefab.
                     var effectNames = PvZRipImporter.ImportPlantEffects(plantName, plantDir,
                         SampleRateOverrides.TryGetValue(plantName, out var effectSampleRate) ? effectSampleRate : sampleRate);
+                    ApplyEffectAnimatorFixes(plantName);
 
                     string bundleName = $"pvz{plantName}bundle";
                     TagPlantBundle(bundleName, plantName,
@@ -729,6 +730,25 @@ namespace PvZRip.Editor
                 settings.loopTime = true;
                 AnimationUtility.SetAnimationClipSettings(clip, settings);
             }
+
+            // The lit ball's rolling loop (TumbleweedOnFire's animation4, the fire twin of animation3): the code switches the
+            // Animator to it when the ball passes a Torchwood, so it loops like animation3 and has no exit transition either.
+            ForceLoop($"{root}/projectile", "animation4");
+        }
+
+        // Animator corrections for a plant's effect prefabs (effects/<name>/ac.controller). They have to run after
+        // PvZRipImporter.ImportPlantEffects, which is what generates those controllers and clips.
+        static void ApplyEffectAnimatorFixes(string plantName)
+        {
+            string effects = $"Assets/plantrip/{plantName}/models/default/effects";
+            switch (plantName)
+            {
+                case "dartichoke":
+                    // The critical leaf's flight clip loops.
+                    ForceLoop($"{effects}/crit", "animation");
+                    break;
+
+            }
         }
 
         // Animator corrections for the PvZ2 ports that go through ImportAndBuildAllRipped (see
@@ -780,7 +800,7 @@ namespace PvZRip.Editor
                     // splat would play a second, different splat. Dropping them keeps the intended behaviour
                     // (roll continuously / play the splat once).
                     string modelsRoot = "Assets/plantrip/tumbleweed/models/default";
-                    ClearTransitions($"{modelsRoot}/projectile/ac.controller", "animation3");
+                    ClearTransitions($"{modelsRoot}/projectile/ac.controller", "animation3", "animation4");
                     ClearTransitions($"{modelsRoot}/projectile_hit/ac.controller", "animation3");
                     break;
                 }
@@ -990,6 +1010,64 @@ namespace PvZRip.Editor
                     // idle default, attack..attack5 -> idle (bulk default); the controller starts the next one.
                     break;
 
+                case "thymewarp":
+                case "chilibean":
+                    // 2026-12-04 round. Thyme Warp: idle default, attack -> idle (OwnerDie removes the plant before that). Chili Bean:
+                    // idle only (no attack clip; the plant is removed from code).
+                    break;
+
+                case "homingthistle":
+                case "slingpea":
+                    // Idle default, attack -> idle. The projectile's default clip (animation / tier1, two frames) is the only one played
+                    // and loops for as long as the shot flies (its default state has no exit transition).
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", plantName == "homingthistle" ? "animation" : "tier1");
+                    break;
+
+                case "hammeruit":
+                    // idle1_1 (default, loops), idle1_2 and idle1_3 (the charged poses; loop, no exits: the controller picks them) and
+                    // attack1..3 (-> idle1_1, the bulk default: a blow spends the charge).
+                    break;
+
+                // ---- 2026-12-04 round 6 ----
+                case "sunbean":
+                    // Idle only (no attack clip; the plant is removed from code).
+                    break;
+
+                case "lavaguava":
+                    // 2026-12-04 (lava as a plant state): idle default; attack (131 frames, its tail from keyframe 91 has the lava pool
+                    // composited under the eruption by PvZRipTools merge_effect_into_plant.py) exits INTO lava_loop (loops, no exit: the
+                    // plant stays in it for the 12 s of the lava, the controller leaves it for lava_end). lava_end (the pool dies down)
+                    // has no exit: it holds its last (empty) frame; an OwnerDie event on its second-to-last keyframe removes the plant.
+                    RewireExit(controllerPath, "attack", "lava_loop");
+                    ClearTransitions(controllerPath, "lava_loop", "lava_end");
+                    ForceLoop(root, "lava_loop");
+                    AddOwnerDieEvent($"{root}/lava_end/lava_end.anim");
+                    break;
+
+                case "blockoli":
+                    // idle default -> [controller, a zombie in reach] attack_start (the smash, use_action +35) -> attack_loop (the
+                    // florets stay shut while he cools down; loops, the controller ends it) -> [controller] attack_end -> idle (the
+                    // bulk default). A new smash after the cooldown plays attack_start again from the loop.
+                    RewireExit(controllerPath, "attack_start", "attack_loop");
+                    ClearTransitions(controllerPath, "attack_loop");
+                    ForceLoop(root, "attack_loop");
+                    break;
+
+                case "applemortar":
+                    // Idle default, attack -> idle. The apple core's default clip (animation) is the only one played; it loops for the flight.
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", "animation");
+                    break;
+
+                case "dartichoke":
+                    // Idle default, attack -> idle (bulk default). Out of darts: reload_start -> reload_loop (the sad wait, loops; the controller
+                    // ends it after PvZ2's DartichokeOutOfAmmoSadSeconds) -> [controller] reload_end -> idle (bulk default). The leaf's flight
+                    // clip and the critical leaf's (effects/crit) are loops.
+                    RewireExit(controllerPath, "reload_start", "reload_loop");
+                    ClearTransitions(controllerPath, "reload_loop");
+                    ForceLoop(root, "reload_loop");
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", "animation");
+                    break;
+
                 case "grimrose":
                     // idle default -> [controller, a zombie in the lane] attack_start -> attack_loop (loops: the vine
                     // travels) -> [controller, after the vine's time] attack_end (the use_action is the kill) ->
@@ -998,6 +1076,51 @@ namespace PvZRip.Editor
                     ClearTransitions(controllerPath, "attack_loop");
                     RewireExit(controllerPath, "attack_start", "attack_loop");
                     RewireExit(controllerPath, "attack_end", "disappear");
+                    break;
+
+                // ---- 2026-12-04 round 7 ----
+                case "puffball":
+                    // Idle default, attack -> idle (bulk default; the OwnerDie event removes the plant before that).
+                    break;
+
+                case "boomberry":
+                    // Idle default, attack -> idle (bulk default). The berry's flight clip loops for as long as the berry flies.
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", "boomberry_projectile");
+                    break;
+
+                case "hotdate":
+                    // idle (default, loops) and idle2 (the fresh pose the controller returns to; loops); the damage tiers damage / damage2 /
+                    // damage3 do not have "idle" in their names, so the bulk import made them one-shots that exit to idle: they loop and hold
+                    // instead (the controller picks the tier). "death" (the explosion) holds its last frame; OwnerDie removes the plant.
+                    ForceLoop(root, "damage", "damage2", "damage3");
+                    ClearTransitions(controllerPath, "damage", "damage2", "damage3", "death");
+                    break;
+
+                case "kiwibeast":
+                    // Three stages. idle_stageN_ (default idle_stage1_, loops) -> attack_stageN (the stomp, use_action) -> back to idle_stageN_.
+                    // Growth: growth_stage1 (1 -> 2) lands in idle_stage2_, growth_stage1_2 (1 -> 3) and growth_stage2 (2 -> 3) in idle_stage3_.
+                    SetDefaultState(controllerPath, "idle_stage1_");
+                    RewireExit(controllerPath, "attack_stage1", "idle_stage1_");
+                    RewireExit(controllerPath, "attack_stage2", "idle_stage2_");
+                    RewireExit(controllerPath, "attack_stage3", "idle_stage3_");
+                    RewireExit(controllerPath, "growth_stage1", "idle_stage2_");
+                    RewireExit(controllerPath, "growth_stage1_2", "idle_stage3_");
+                    RewireExit(controllerPath, "growth_stage2", "idle_stage3_");
+                    break;
+
+                case "ghostpepper":
+                    // idle (default) / idle_fade1 / idle_fade2 loop. idle -> [controller, a zombie in reach] attack_start (use_action: the haunt
+                    // takes hold) -> attack_loop (loops while the haunt lasts; the controller ends it) -> [controller] attack_end -> idle. The
+                    // _fade1 / _fade2 variants go the same way and end in their own idle. Fade_out (the burst, death_explosion marker, OwnerDie)
+                    // holds its last frame.
+                    ForceLoop(root, "attack_loop", "idle_fade1", "idle_fade2");
+                    ClearTransitions(controllerPath, "attack_loop", "Fade_out");
+                    RewireExit(controllerPath, "attack_start", "attack_loop");
+                    RewireExit(controllerPath, "attack_start_fade1", "attack_loop");
+                    RewireExit(controllerPath, "attack_start_fade2", "attack_loop");
+                    RewireExit(controllerPath, "attack_end", "idle");
+                    RewireExit(controllerPath, "attack_end_fade1", "idle_fade1");
+                    RewireExit(controllerPath, "attack_end_fade2", "idle_fade2");
                     break;
 
                 case "peanut":
@@ -1012,6 +1135,25 @@ namespace PvZRip.Editor
                     RewireExit(controllerPath, "attack_damage3", "idle_damage3");
                     break;
             }
+        }
+
+        // An OwnerDie Animation Event (AnimationScripts.OwnerDie -> Plant.Die) on the second-to-last keyframe of a clip that the
+        // sound bake does not visit (it only walks the PAM's own animations), e.g. a clip merged in from an effect.
+        static void AddOwnerDieEvent(string clipPath)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
+            if (clip == null)
+            {
+                Debug.LogError($"[PvZBundleBuilder] Could not find clip {clipPath} for the OwnerDie event.");
+                return;
+            }
+            var times = FrameTimes(clip);
+            if (times.Length < 2) return;
+            var events = AnimationUtility.GetAnimationEvents(clip).Where(e => e.functionName != "OwnerDie").ToList();
+            events.Add(new AnimationEvent { time = times[times.Length - 2], functionName = "OwnerDie" });
+            AnimationUtility.SetAnimationEvents(clip, events.ToArray());
+            EditorUtility.SetDirty(clip);
+            AssetDatabase.SaveAssets();
         }
 
         static void ForceNoLoop(string clipRoot, params string[] labels)
@@ -1149,6 +1291,59 @@ namespace PvZRip.Editor
 
             var manifest = BuildPipeline.BuildAssetBundles(
                 outputDir,
+                BuildAssetBundleOptions.ForceRebuildAssetBundle | BuildAssetBundleOptions.ChunkBasedCompression,
+                BuildTarget.StandaloneWindows64);
+
+            if (manifest == null)
+            {
+                Debug.LogError("[PvZBundleBuilder] BuildAssetBundles failed - manifest is null.");
+                EditorApplication.Exit(1);
+                return;
+            }
+
+            Debug.Log($"[PvZBundleBuilder] Built tumbleweed bundle -> {outputDir}/pvztumbleweedbundle");
+            EditorApplication.Exit(0);
+        }
+
+        // Tumbleweed's Torchwood ignition (2026-12-04): adds the "fire" effect (TUMBLEWEED_FIRE_EFFECT, plants.json "effects",
+        // ripped with `rip_plant.py --effects-only TUMBLEWEED`) and the lit ball's looping clip (animation4: loop, no exit
+        // transition, the rolling whooshes) to the EXISTING bundle WITHOUT ImportPlantFull (the released seed card, the plant
+        // clips and their baked sounds stay as they are - a re-import would copy export_all's raw 141x134 icon over the card).
+        // Output goes to build_outdir.txt's first line when that file exists, else D:/PvZ2RipTest/bundles.
+        public static void BuildTumbleweedFireBundle()
+        {
+            string outputDir = "D:/PvZ2RipTest/bundles";
+            const string outputDirFile = "D:/PvZ2RipTest/build_outdir.txt";
+            if (File.Exists(outputDirFile))
+            {
+                var firstLine = File.ReadAllLines(outputDirFile).Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0);
+                if (!string.IsNullOrEmpty(firstLine)) outputDir = firstLine;
+            }
+
+            var effectNames = PvZRipImporter.ImportPlantEffects("tumbleweed", "D:/PvZ2RipTest/export_all/TUMBLEWEED", 30f);
+            if (effectNames.Count == 0)
+            {
+                Debug.LogError("[PvZBundleBuilder] BuildTumbleweedFireBundle: no effects exported under export_all/TUMBLEWEED/effects.");
+                EditorApplication.Exit(1);
+                return;
+            }
+
+            FixTumbleweedAnimatorControllers();
+            ClearTransitions("Assets/plantrip/tumbleweed/models/default/projectile/ac.controller", "animation3", "animation4");
+            ApplyHandBakedSounds("tumbleweed");
+
+            TagPlantBundle("pvztumbleweedbundle", "tumbleweed",
+                hasProjectile: true, hasImpact: true, hasSeedPacket: true, effectNames: effectNames);
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Directory.CreateDirectory(outputDir);
+
+            var members = AssetDatabase.GetAssetPathsFromAssetBundle("pvztumbleweedbundle");
+            Debug.Log($"[PvZBundleBuilder] pvztumbleweedbundle: {members.Length} members, effects: {string.Join(", ", effectNames)}");
+            var manifest = BuildPipeline.BuildAssetBundles(
+                outputDir,
+                new[] { new AssetBundleBuild { assetBundleName = "pvztumbleweedbundle", assetNames = members } },
                 BuildAssetBundleOptions.ForceRebuildAssetBundle | BuildAssetBundleOptions.ChunkBasedCompression,
                 BuildTarget.StandaloneWindows64);
 
@@ -1375,6 +1570,29 @@ namespace PvZRip.Editor
             { "grimrose", l => l == "attack_end" },
             // Laser Bean: one use_action at +5 of the 20-frame attack clip (the beam leaves).
             { "laserbean", l => l == "attack" },
+            // 2026-12-04 round. Thyme Warp: one use_action at +0 of the 212-frame attack clip (the rewind starts). Homing Thistle: +19 of
+            // the 56-frame attack clip (the spike leaves). Sling Pea: +26 of the 76-frame attack clip (the five peas leave). Hammeruit:
+            // +28 of each of attack1..3 (the hammer lands).
+            { "thymewarp", l => l == "attack" },
+            { "homingthistle", l => l == "attack" },
+            { "slingpea", l => l == "attack" },
+            { "hammeruit", l => l.StartsWith("attack") },
+            // 2026-12-04 round 6. Blockoli: one use_action at +35 of the 57-frame attack_start clip (the smash). Apple Mortar: +24 of the
+            // 47-frame attack clip (the cores leave). Lava Guava: use_special +66 (the eruption) and spawn_lava +91 (the lava, see
+            // ExtraLaunchCommands) of the 131-frame attack clip. Dartichoke: +32 of the 62-frame attack clip (the dart leaves).
+            { "blockoli", l => l == "attack_start" },
+            { "applemortar", l => l == "attack" },
+            { "lavaguava", l => l == "attack" },
+            { "dartichoke", l => l == "attack" },
+            // 2026-12-04 round 7. Puffball: no marker in the PAM, the burst frame is hand-picked (ExtraLaunchFrames). Boomberry: the berry leaves
+            // on the use_action of the "attack" clip. Hot Date: no marker, the blast frame of "death" is hand-picked (ExtraLaunchFrames). Kiwi Beast:
+            // one use_action per stage-attack clip (the stomp). Ghost Pepper: use_action of attack_start* (the haunt takes hold) and the
+            // death_explosion command of Fade_out (see ExtraLaunchCommands).
+            { "puffball", l => l == "attack" },
+            { "boomberry", l => l == "attack" },
+            { "hotdate", l => l == "death" },
+            { "kiwibeast", l => l.StartsWith("attack_stage") },
+            { "ghostpepper", l => l.StartsWith("attack_start") || l == "Fade_out" },
         };
 
         // Plants whose launch events come ONLY from the listed PAM commands (not from use_action*/use_special).
@@ -1399,6 +1617,10 @@ namespace PvZRip.Editor
             new Dictionary<string, Dictionary<string, int>>
         {
             { "springbean", new Dictionary<string, int> { { "attack2", 9 } } },
+            // Puffball: the "attack" clip (17 frames) flashes white from frame 12, the cloud bursts there (frame 11 = the swelling's last).
+            { "puffball", new Dictionary<string, int> { { "attack", 11 } } },
+            // Hot Date: the "death" clip (26 frames) - the fireball fills the picture on frame 4, that is where the lane burns.
+            { "hotdate", new Dictionary<string, int> { { "death", 4 } } },
         };
 
         // Plants whose PAM names the launch moment with a command other than use_action*/use_special.
@@ -1406,6 +1628,10 @@ namespace PvZRip.Editor
         static readonly Dictionary<string, string> ExtraLaunchCommands = new Dictionary<string, string>
         {
             { "stallia", "freeze" },
+            // Lava Guava: the puddle appears on the PAM's spawn_lava command (+91), after the eruption (use_special, +66).
+            { "lavaguava", "spawn_lava" },
+            // Ghost Pepper: the blast of Fade_out is the PAM's death_explosion command (+32).
+            { "ghostpepper", "death_explosion" },
         };
 
         // Plants that fire several times per clip although the PAM only marks one frame: each offset is
@@ -1438,6 +1664,13 @@ namespace PvZRip.Editor
             // 2026-12-03 round: Hurrikale is spent when its gust has played out; Grimrose when it has withered away.
             { "hurrikale", "attack" },
             { "grimrose", "disappear" },
+            // 2026-12-04 round: Thyme Warp is spent when its 7 s rewind animation has played out.
+            { "thymewarp", "attack" },
+            // 2026-12-04 round 7: Puffball is spent when its burst has played out; Hot Date and Ghost Pepper when their explosions have.
+            { "puffball", "attack" },
+            { "hotdate", "death" },
+            { "ghostpepper", "Fade_out" },
+            // (Lava Guava: its OwnerDie sits on lava_end, added by ApplyPlantAnimatorFixes - that clip has no sound manifest entry.)
         };
 
         static bool MatchesClipLabel(string pattern, string label)
@@ -1499,6 +1732,24 @@ namespace PvZRip.Editor
             { "grimrose", 30f },
             { "laserbean", 30f },
             { "ultomato", 30f },
+            // 2026-12-04 round: PvZ2's own 30 fps.
+            { "thymewarp", 30f },
+            { "chilibean", 30f },
+            { "homingthistle", 30f },
+            { "slingpea", 30f },
+            { "hammeruit", 30f },
+            // 2026-12-04 round 6: PvZ2's own 30 fps.
+            { "sunbean", 30f },
+            { "blockoli", 30f },
+            { "applemortar", 30f },
+            { "lavaguava", 30f },
+            { "dartichoke", 30f },
+            // 2026-12-04 round 7: PvZ2's own 30 fps.
+            { "puffball", 30f },
+            { "boomberry", 30f },
+            { "hotdate", 30f },
+            { "kiwibeast", 30f },
+            { "ghostpepper", 30f },
         };
 
         // Plants whose export folder has projectile/projectile_hit art that the shipped bundle must NOT
@@ -1539,12 +1790,37 @@ namespace PvZRip.Editor
             { "laserbean", new[] { "idle2", "plantfood_on", "plantfood", "plantfood_off", "water" } },
             // Ultomato: only the first idle of each stage (the second ones are rare variants), no Plant Food, no tube pose.
             { "ultomato", new[] { "idle1_2", "idle2_2", "idle3_2", "idle3_3", "plantfood", "water" } },
+            // 2026-12-04 round: only what the mod can play (no Plant Food, no tube pose, no idle fidgets).
+            { "chilibean", new[] { "idle2", "idle3", "plantfood", "plantfood2", "plantfood3", "plantfood4", "water" } },
+            { "homingthistle", new[] { "idle2", "plantfood", "plantfood_loop", "plantfood_end", "water" } },
+            { "slingpea", new[] { "idle2", "idle3", "plantfood", "water" } },
+            { "hammeruit", new[] { "idle2", "plantfood", "water" } },
+            // 2026-12-04 round 6: only what the mod can play (no Plant Food, no tube pose, no idle fidgets, no Reinforce-mint "shield" look).
+            { "sunbean", new[] { "idle2", "plantfood_on", "plantfood", "water" } },
+            { "blockoli", new[] { "idle2", "idle_with_shield", "attack_shield_start", "attack_shield_loop", "attack_shield_end", "plantfood_start", "plantfood_loop", "plantfood_shield_start", "plantfood_shield_loop", "plantfood_shield_end", "water" } },
+            { "applemortar", new[] { "idle2", "idle3", "plantfood", "water" } },
+            { "lavaguava", new[] { "idle2", "plantfood_on", "plantfood", "plantfood_off", "water" } },
+            { "dartichoke", new[] { "idle2", "idle3", "idle4", "plantfood", "plantfood_loop", "plantfood_end", "water" } },
+            // 2026-12-04 round 7: only what the mod can play (no Plant Food, no tube pose, no idle fidgets). Hot Date keeps idle2: it is the
+            // "fresh" pose the controller goes back to after a heal (it never plays "idle" from code). Kiwi Beast: only the first idle of each stage.
+            { "puffball", new[] { "idle2", "water" } },
+            { "boomberry", new[] { "idle2", "plantfood", "water" } },
+            { "hotdate", new[] { "plantfood_on", "plantfood", "plantfood_off", "water" } },
+            { "kiwibeast", new[] { "idle_stage1_2", "idle_stage1_3", "idle_stage2_2", "idle_stage2_3", "idle_stage3_2", "idle_stage3_3", "plantfood_stage3", "water" } },
+            { "ghostpepper", new[] { "idle2", "idle2_fade1", "idle2_fade2", "plantfood_start", "plantfood_loop", "plantfood_end", "plantfood_start_fade1", "plantfood_start_fade2", "water" } },
         };
 
         // Plants whose PAM sounds are NOT baked into their clips (BakeSoundEventsForPlant leaves them out).
         // Sweet Potato: its "Damage_0N" grunts sit on frame 0 of the looping idle_damage* clips, so they would repeat on
         // every loop; a wall has nothing worth playing.
         static readonly HashSet<string> NoBakedSounds = new HashSet<string> { "sweetpotato" };
+
+        // Clips whose PAM sounds are left out while the rest of the plant's clips are baked as usual (plant -> clip labels). Hot Date: the
+        // looping idle / damage-tier poses carry a voice line on frame 1 that would repeat on every loop; "death" keeps its launch event.
+        static readonly Dictionary<string, string[]> SkippedSoundClips = new Dictionary<string, string[]>
+        {
+            { "hotdate", new[] { "idle", "idle2", "damage", "damage2", "damage3" } },
+        };
 
         static readonly HashSet<string> NoProjectileImport = new HashSet<string> { "iceweed" };
 
@@ -1566,6 +1842,14 @@ namespace PvZRip.Editor
                         ("projectile/animation3/animation3.anim", 19, 983543462),
                         ("projectile/animation3/animation3.anim", 22, 961886938),
                         ("projectile/animation3/animation3.anim", 26, 983543462),
+                        // The lit ball's loop (animation4, 29 frames like animation3) rolls with the same whooshes.
+                        ("projectile/animation4/animation4.anim", 1, 961886938),
+                        ("projectile/animation4/animation4.anim", 8, 983543462),
+                        ("projectile/animation4/animation4.anim", 12, 961886938),
+                        ("projectile/animation4/animation4.anim", 19, 961886938),
+                        ("projectile/animation4/animation4.anim", 19, 983543462),
+                        ("projectile/animation4/animation4.anim", 22, 961886938),
+                        ("projectile/animation4/animation4.anim", 26, 983543462),
                     } },
                 // Snapdragon: the PAM has no PlaySample on the normal attack, but the Wwise bank has the event for it
                 // (id 952945927, 3 variants 168056390/320177576/698354664, name not found in any data file); the
@@ -1774,6 +2058,8 @@ namespace PvZRip.Editor
                 foreach (var e in anim.events ?? new SndEvent[0])
                     foreach (var l in e.layers ?? new SndLayer[0])
                         wanted.Add((e.frame, l.pick));
+                if (SkippedSoundClips.TryGetValue(plantName, out var skippedClips) && Array.IndexOf(skippedClips, anim.label) >= 0)
+                    wanted.Clear();
 
                 List<int> launchFrames = null;
                 if (LaunchEventPlants.TryGetValue(plantName, out var launchClip) && launchClip(anim.label))

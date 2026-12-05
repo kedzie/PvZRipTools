@@ -350,7 +350,7 @@
     "projectile": {
       "alias": "BOOMBERRYDEFAULT",
       "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/BOOMBERRY_PROJECTILE/BOOMBERRY_PROJECTILE.PAM",
-      "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/BOOMBERRY_PROJECTILE/BOOMBERRY_PROJECTILE.PAM"
+      "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/BOOMBERRY_EXPLOSION/BOOMBERRY_EXPLOSION.PAM"
     },
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
@@ -607,6 +607,20 @@
     "group_id": "PlantChilibean_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_CHILIBEAN.BNK",
     "projectile": null,
+    "effects": [
+      {
+        "name": "gas",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/CHILIBEAN_GAS_ATTACK/CHILIBEAN_GAS_ATTACK.PAM",
+        "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/PLANTCHILIBEANGAS_1536_00.PNG",
+        "group_id": "PlantChilibeanGas_1536"
+      },
+      {
+        "name": "stun_cloud",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/CHILIBEAN_STUN_CLOUD/CHILIBEAN_STUN_CLOUD.PAM",
+        "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/LEVELCOMMON_1536_00.PNG",
+        "group_id": "LevelCommon_1536"
+      }
+    ],
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -780,6 +794,7 @@
   {
     "name": "DARTICHOKE",
     "camel": "Dartichoke",
+    "anchor_clips": ["idle"],
     "pam_file": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/PLANT/DARTICHOKE/DARTICHOKE.PAM",
     "resources_json": "/mnt/d/PvZ2RipTest/RESOURCES.json",
     "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/PLANTDARTICHOKE_1536_00.PNG",
@@ -790,6 +805,16 @@
       "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/DARTICHOKE_PROJECTILE/DARTICHOKE_PROJECTILE.PAM",
       "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/DARTICHOKE_PROJECTILE_HIT/DARTICHOKE_PROJECTILE_HIT.PAM"
     },
+    "effects": [
+      {
+        "name": "crit",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/DARTICHOKE_CRITICAL_PROJECTILE/DARTICHOKE_CRITICAL_PROJECTILE.PAM"
+      },
+      {
+        "name": "crit_hit",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/DARTICHOKE_CRITICAL_PROJECTILE_HIT/DARTICHOKE_CRITICAL_PROJECTILE_HIT.PAM"
+      }
+    ],
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -1181,6 +1206,12 @@
     "group_id": "PlantGhostPepper_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_GHOSTPEPPER.BNK",
     "projectile": null,
+    "effects": [
+      {
+        "name": "ghosts",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/GHOSTPEPPER_ATTACK_GHOSTS/GHOSTPEPPER_ATTACK_GHOSTS.PAM"
+      }
+    ],
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -1803,6 +1834,16 @@
     "group_id": "PlantKiwiBeast_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_KIWIBEAST.BNK",
     "projectile": null,
+    "effects": [
+      {
+        "name": "pulse",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/KIWIBEAST_ATTACK_PULSE/KIWIBEAST_ATTACK_PULSE.PAM"
+      },
+      {
+        "name": "tile_hit",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/KIWIBEAST_TILE_HIT/KIWIBEAST_TILE_HIT.PAM"
+      }
+    ],
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -1851,6 +1892,26 @@
     "group_id": "PlantLavaGuava_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_LAVAGUAVA.BNK",
     "projectile": null,
+    "effects": [
+      {
+        "name": "lava",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/LAVAGUAVA_LAVA/LAVAGUAVA_LAVA.PAM"
+      }
+    ],
+    "merge_effects": [
+      {
+        "effect": "lava",
+        "into": "attack",
+        "at_frame": 91,
+        "spawn": "spawn",
+        "loop": "loop",
+        "loop_label": "lava_loop",
+        "end": "end",
+        "end_label": "lava_end",
+        "dx": 1.5,
+        "dy_down": 61.0
+      }
+    ],
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -2473,6 +2534,18 @@
     "group_id": "PlantPuffball_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_PUFFBALL.BNK",
     "projectile": null,
+    "effects": [
+      {
+        "name": "explosion",
+        "labels": ["animation"],
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/PUFFBALL_EXPLOSION/PUFFBALL_EXPLOSION.PAM"
+      },
+      {
+        "name": "confetti",
+        "labels": ["animation"],
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/PUFFBALL_EXPLOSION_CONFETTI/PUFFBALL_EXPLOSION_CONFETTI.PAM"
+      }
+    ],
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -2837,7 +2910,9 @@
     "projectile": {
       "alias": "SLINGPEADEFAULT",
       "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/SLINGPEA_PROJECTILE/SLINGPEA_PROJECTILE.PAM",
-      "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/T_SPLAT_PEA/T_SPLAT_PEA.PAM"
+      "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/T_SPLAT_PEA/T_SPLAT_PEA.PAM",
+      "impact_atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/LEVELCOMMON_1536_00.PNG",
+      "impact_group_id": "LevelCommon_1536"
     },
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
@@ -3391,6 +3466,14 @@
     "group_id": "PlantThymeWarp_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_THYMEWARP.BNK",
     "projectile": null,
+    "effects": [
+      {
+        "name": "zombie_warp",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/THYMEWARP_ZOMBIE_WARP/THYMEWARP_ZOMBIE_WARP.PAM",
+        "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/ZOMBIEWRAPEFFECT_1536_00.PNG",
+        "group_id": "ZombieWrapEffect_1536"
+      }
+    ],
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -3490,6 +3573,15 @@
       "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/TUMBLEWEED_PROJECTILE/TUMBLEWEED_PROJECTILE.PAM",
       "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/TUMBLEWEED_HIT_EFFECT/TUMBLEWEED_HIT_EFFECT.PAM"
     },
+    "effects": [
+      {
+        "name": "fire",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/TUMBLEWEED_FIRE_EFFECT/TUMBLEWEED_FIRE_EFFECT.PAM",
+        "labels": [
+          "animation2"
+        ]
+      }
+    ],
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [

@@ -62,8 +62,10 @@ namespace PvZRip.Editor
             bool hasProjectile = !string.IsNullOrEmpty(projectileFramesDir) && Directory.Exists(projectileFramesDir);
             if (hasProjectile)
             {
+                // Aimed shots (Homing Thistle, Sling Pea) are rotated and placed by code on the line to their target: their
+                // sprites are centred on the projectile's own position instead of sitting above a far-below anchor.
                 BuildAnimatedObject($"{root}/projectile", "projectile", projectileFramesDir, sampleRate,
-                    out _, out _);
+                    out _, out _, null, CenteredProjectilePivot.Contains(plantName));
             }
 
             bool hasImpact = !string.IsNullOrEmpty(projectileHitFramesDir) && Directory.Exists(projectileHitFramesDir);
@@ -84,6 +86,13 @@ namespace PvZRip.Editor
             Debug.Log($"[PvZRipImporter] Imported '{plantName}': {stateCount} states, {frameCount} frames, " +
                       $"{soundCount} sounds, projectile={hasProjectile}, hit={hasImpact}, seedpacket={hasSeedPacket}");
         }
+
+        // Plants (lower-case names) whose PROJECTILE sprites get a centred pivot (see ImportPlantFull).
+        public static readonly HashSet<string> CenteredProjectilePivot = new HashSet<string> { "homingthistle", "slingpea", "applemortar", "dartichoke", "boomberry" };
+
+        // Effects (plant/effect) that fly like a projectile and are placed/rotated by code: centred pivot like the projectiles above
+        // (Dartichoke's critical leaf is spawned as a custom projectile whose skin is this effect's prefab).
+        public static readonly HashSet<string> CenteredEffects = new HashSet<string> { "dartichoke/crit" };
 
         [System.Serializable]
         class EffectSettings { public int hold_frames; public int fade_frames; public float frame_rate; }
@@ -115,7 +124,8 @@ namespace PvZRip.Editor
                 float effectRate = settings.frame_rate > 0f ? settings.frame_rate : sampleRate;
 
                 string objectRoot = $"Assets/plantrip/{plantName}/models/default/effects/{effectName}";
-                BuildAnimatedObject(objectRoot, effectName, framesDir, effectRate, out int frames, out int states);
+                BuildAnimatedObject(objectRoot, effectName, framesDir, effectRate, out int frames, out int states, null,
+                    CenteredEffects.Contains($"{plantName}/{effectName}"));
                 if (settings.hold_frames > 0 || settings.fade_frames > 0)
                 {
                     foreach (var clipPath in AssetDatabase.FindAssets("t:AnimationClip", new[] { objectRoot }))
@@ -231,7 +241,7 @@ namespace PvZRip.Editor
         // up as "referenced script ... is missing" in the player log) and was breaking
         // the whole GameObject's rendering.
         static void BuildAnimatedObject(string objectRoot, string objectName, string framesDir, float sampleRate,
-            out int frameCount, out int stateCount, ICollection<string> excludeLabels = null)
+            out int frameCount, out int stateCount, ICollection<string> excludeLabels = null, bool centerPivot = false)
         {
             Directory.CreateDirectory(objectRoot);
             AssetDatabase.Refresh();
@@ -250,6 +260,7 @@ namespace PvZRip.Editor
                 if (excludeLabels != null && excludeLabels.Contains(label)) continue;
                 float px = float.Parse(parts[2], CultureInfo.InvariantCulture);
                 float py = float.Parse(parts[3], CultureInfo.InvariantCulture);
+                if (centerPivot) { px = 0.5f; py = 0.5f; }
                 frameInfo[$"{label}/{filename}"] = (px, py);
                 if (!labelFrames.TryGetValue(label, out var list))
                 {
