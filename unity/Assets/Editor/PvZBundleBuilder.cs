@@ -93,7 +93,7 @@ namespace PvZRip.Editor
             string outputDir = "D:/PvZ2RipTest/bundles";
             const string filterFile = "D:/PvZ2RipTest/build_only.txt";
             const string outputDirFile = "D:/PvZ2RipTest/build_outdir.txt";
-            const float sampleRate = 12f;
+            const float sampleRate = DefaultSampleRate;
 
             // Optional: build somewhere else (first line of build_outdir.txt), so a trial build can never
             // touch the master bundles folder. Delete the file to go back to D:/PvZ2RipTest/bundles.
@@ -301,7 +301,7 @@ namespace PvZRip.Editor
             string outputDir = "D:/PvZ2RipTest/bundles";
             const string filterFile = "D:/PvZ2RipTest/build_only.txt";
             const string outputDirFile = "D:/PvZ2RipTest/build_outdir.txt";
-            const float sampleRate = 12f;
+            const float sampleRate = DefaultSampleRate;
 
             if (File.Exists(outputDirFile))
             {
@@ -397,7 +397,7 @@ namespace PvZRip.Editor
         // the Editor yet.
         public static void BuildEndurianBundle()
         {
-            const float sampleRate = 12f;
+            const float sampleRate = DefaultSampleRate;
             const string plantName = "endurian";
             const string framesDir = "D:/PvZ2RipTest/export_all/ENDURIAN/frames";
             const string soundsDir = "D:/PvZ2RipTest/export_all/ENDURIAN/sounds";
@@ -534,7 +534,7 @@ namespace PvZRip.Editor
         // Endurian.
         public static void BuildCelerystalkerBundle()
         {
-            const float sampleRate = 12f;
+            const float sampleRate = DefaultSampleRate;
             const string plantName = "celerystalker";
             const string framesDir = "D:/PvZ2RipTest/export_all/CELERYSTALKER/frames";
             const string soundsDir = "D:/PvZ2RipTest/export_all/CELERYSTALKER/sounds";
@@ -1365,7 +1365,7 @@ namespace PvZRip.Editor
         // imported-but-left-unused rather than wired up).
         public static void BuildIceweedBundle()
         {
-            const float sampleRate = 12f;
+            const float sampleRate = DefaultSampleRate;
             const string plantName = "iceweed";
             const string framesDir = "D:/PvZ2RipTest/export_all/ICEWEED/frames";
             const string soundsDir = "D:/PvZ2RipTest/export_all/ICEWEED/sounds";
@@ -1682,6 +1682,10 @@ namespace PvZRip.Editor
         // exactly its 1.30-1.33 s shot cooldown); the older plants here were imported at 12 fps,
         // which stretches those clips 2.5x (Dusk Lobber's 45-frame attack = 3.75 s against a 3 s
         // launch rate). Plants listed here keep PvZ2's own timing instead.
+        // The clip sample rate for every plant that is not listed below: PvZ2's own 30 fps. (It used to be 12, which
+        // played PvZ2's animation 2.5x slow; flipped to 30 on 2026-12-06. The list below is now only for exceptions.)
+        const float DefaultSampleRate = 30f;
+
         static readonly Dictionary<string, float> SampleRateOverrides = new Dictionary<string, float>
         {
             { "primal_wallnut", 30f },

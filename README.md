@@ -270,10 +270,10 @@ only look at animation-event layers, so a hit sound from `AUDIO_ALWAYS_LOADED` n
 
 ### Clip frame rate
 
-`ImportAndBuildAllRipped` imports every clip at 12 fps (`sampleRate`), which is what the older plants use.
-PvZ2's own data is 30 fps (Peanut's two attack clips are 19 + 21 frames = 1.33 s = its 1.30-1.333 s shot
-cooldown), so at 12 fps those clips run 2.5x long (Dusk Lobber's 45-frame attack = 3.75 s against a 3 s launch
-rate). `SampleRateOverrides` (same file) lists plants imported at 30 fps instead; delete an entry to go back.
+`ImportAndBuildAllRipped` imports every clip at `DefaultSampleRate`, PvZ2's own 30 fps (Peanut's two attack clips are
+19 + 21 frames = 1.33 s = its 1.30-1.333 s shot cooldown). Until 2026-12-06 the default was 12 fps, which ran those clips
+2.5x long (Dusk Lobber's 45-frame attack = 3.75 s against a 3 s launch rate), so `SampleRateOverrides` (same file) was
+the list of plants imported at 30 fps; every plant is in it, and it now only needs entries for exceptions.
 Event times are taken from the clip's own keyframes, so they stay in sync either way.
 
 2026-11-22: the six original CC2 plants (Fire Peashooter, Bamboo Spartan, Endurian, Celery Stalker, Tumbleweed,
