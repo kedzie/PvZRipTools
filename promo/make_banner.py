@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.31')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '54'))
+VERSION = os.environ.get('PROMO_VERSION', '1.32')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '69'))
 
 W, H = 1300, 372
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -135,22 +135,22 @@ wasabi = frame('wasabiwhip', 'idle')
 grim = frame('grimrose', 'idle')
 laserb = frame('laserbean', 'idle')
 ultom = frame('ultomato', 'idle3_1')
-# 1.31 (15 new plants; the idle frame is the first of the clip where a later one has smoke / bubbles)
-thyme = frame('thymewarp', 'idle')
-chilib = frame('chilibean', 'idle')
-thistle = frame('homingthistle', 'idle')
-sling = frame('slingpea', 'idle')
-hammer = frame('hammeruit', 'idle1_1')
-sunb = frame('sunbean', 'idle', 0)
-brocc = frame('blockoli', 'idle')
-amortar = frame('applemortar', 'idle')
-lava = frame('lavaguava', 'idle', 0)
-darti = frame('dartichoke', 'idle')
-puff = frame('puffball', 'idle')
-boomb = frame('boomberry', 'idle')
-hdate = frame('hotdate', 'idle', 0)
-kiwi = frame('kiwibeast', 'idle_stage3_')
-ghostp = frame('ghostpepper', 'idle')
+# 1.32 (15 new plants, in the 1.31 slots; the idle frame is the first of the clip where a later one has smoke / bubbles)
+thyme = frame('hocus_crocus', 'idle')
+chilib = frame('headbutter_lettuce', 'idle')
+thistle = frame('dandelion', 'idle')
+sling = frame('buttercup', 'idle')
+hammer = frame('boingsetta', 'idle')
+sunb = frame('electricblueberry', 'idle1_1', 0)
+brocc = frame('coconutcannon', 'idle')
+amortar = frame('citron', 'idle2', 0)
+lava = frame('devourbloom', 'idle')
+darti = frame('lightningreed', 'idle')
+puff = frame('sweetheartsnare', 'idle')
+boomb = frame('bowlingbulb', 'idle')
+hdate = frame('sakura', 'idle')
+kiwi = frame('missile_toe', 'idle')
+ghostp = frame('vamporcini', 'idle')
 
 
 def stroked(d, xy, text, font, fill, stroke, sw, shadow=0):
@@ -192,22 +192,25 @@ def build(with_text, out, title=True):
             for k, (im, h, col, kw) in enumerate(row):
                 place(canvas, prep(im, int(h * 1.5)), 375 + k * 66, 398 if k % 2 else 354, col, **kw)
         # the last chip is the game-mode list, on two lines (it now also names the 100x conveyor belt)
-        chips = ['15 NEW PLANTS!\n' + str(PLANT_COUNT) + ' PLANTS IN ALL', 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
+        # the first chip is the headline: the TOTAL, big; what is new in this release is only a small line under it
+        chips = [str(PLANT_COUNT) + ' PLANTS!\n15 new in ' + VERSION, 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
         cf = ImageFont.truetype(FONT, 16 if title else 19)
         LH = 18 if title else 21
         EX = 0     # no spray-painted '+' any more: the list says VERSUS+
         gap = 10
-        wid = lambda c: max(d.textlength(l, font=cf) for l in c.split('\n'))
+        big, small = ImageFont.truetype(FONT, 36 if title else 42), ImageFont.truetype(FONT, 13 if title else 15)
+        head = 62 if title else 72      # height of the headline chip
+        wid = lambda c: max(d.textlength(l, font=(big if li == 0 else small) if c == chips[0] else cf) for li, l in enumerate(c.split('\n')))
         total = sum(wid(c) + 24 for c in chips) + EX + gap * (len(chips) - 1)
         cx, cy = W / 2 - total / 2, (262 if title else 56)
         for ci, c in enumerate(chips):
             ex = EX if c == chips[-1] else 0
             w = wid(c) + 24 + ex
             lines = c.split('\n')
-            h = 32 + (LH if title else 24) * (len(lines) - 1)
+            h = head if ci == 0 else 32 + (LH if title else 24) * (len(lines) - 1)
             if not title:
                 # Nexus overlay version: the chips are a centred column at the top middle
-                cx, cy = W / 2 - w / 2, 22 + sum(42 + 24 * (c2.count('\n')) for c2 in chips[:ci])
+                cx, cy = W / 2 - w / 2, 22 + sum(head + 10 if i2 == 0 else 42 + 24 * (c2.count('\n')) for i2, c2 in enumerate(chips[:ci]))
             top = cy - (h - 32) / 2 if title else cy
             chip = Image.new('RGBA', (W, H), (0, 0, 0, 0))
             ImageDraw.Draw(chip).rounded_rectangle((cx, top, cx + w, top + h), radius=16, fill=(255, 232, 70, 245) if ci == 0 else (255, 255, 255, 235),
@@ -215,7 +218,10 @@ def build(with_text, out, title=True):
             canvas.alpha_composite(chip)
             d = ImageDraw.Draw(canvas)
             step = LH if title else 24
-            for li, line in enumerate(lines):
+            if ci == 0:
+                d.text((cx + w / 2, top + h * 0.40), lines[0], font=big, fill=(150, 30, 6), anchor='mm')
+                d.text((cx + w / 2, top + h * 0.82), lines[1], font=small, fill=(110, 40, 6), anchor='mm')
+            for li, line in enumerate(lines if ci else []):
                 d.text((cx + (w - ex) / 2, top + h / 2 + (li - (len(lines) - 1) / 2) * step + 1), line, font=cf, fill=(110, 40, 6) if ci == 0 else (22, 80, 30), anchor='mm')
             if title:
                 cx += w + gap

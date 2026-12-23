@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.31')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '54'))
+VERSION = os.environ.get('PROMO_VERSION', '1.32')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '69'))
 
 W, H = 1280, 720
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -125,22 +125,22 @@ canvas = bg.copy()
 
 fire = frame('firepeashooter', 'idle')
 bamboo = frame('bamboospartan', 'idle')
-# 1.31: the 15 new plants (the idle frame is the first of the clip where a later one has smoke / bubbles)
-thyme = frame('thymewarp', 'idle')
-chilib = frame('chilibean', 'idle')
-thistle = frame('homingthistle', 'idle')
-sling = frame('slingpea', 'idle')
-hammer = frame('hammeruit', 'idle1_1')
-sunb = frame('sunbean', 'idle', 0)
-brocc = frame('blockoli', 'idle')
-amortar = frame('applemortar', 'idle')
-lava = frame('lavaguava', 'idle', 0)
-darti = frame('dartichoke', 'idle')
-puff = frame('puffball', 'idle')
-boomb = frame('boomberry', 'idle')
-hdate = frame('hotdate', 'idle', 0)
-kiwi = frame('kiwibeast', 'idle_stage3_')
-ghostp = frame('ghostpepper', 'idle')
+# 1.32: the 15 new plants (the idle frame is the first of the clip where a later one has smoke / bubbles)
+thyme = frame('hocus_crocus', 'idle')
+chilib = frame('headbutter_lettuce', 'idle')
+thistle = frame('dandelion', 'idle')
+sling = frame('buttercup', 'idle')
+hammer = frame('boingsetta', 'idle')
+sunb = frame('electricblueberry', 'idle1_1', 0)
+brocc = frame('coconutcannon', 'idle')
+amortar = frame('citron', 'idle2', 0)
+lava = frame('devourbloom', 'idle')
+darti = frame('lightningreed', 'idle')
+puff = frame('sweetheartsnare', 'idle')
+boomb = frame('bowlingbulb', 'idle')
+hdate = frame('sakura', 'idle')
+kiwi = frame('missile_toe', 'idle')
+ghostp = frame('vamporcini', 'idle')
 
 
 # ---------- text ----------
@@ -186,11 +186,13 @@ place(canvas, prep(fire, 335), 105, 702, (255, 150, 40), glow=24, glow_alpha=0.7
 
 
 # chips
-chips = ['15 NEW PLANTS!\n' + str(PLANT_COUNT) + ' PLANTS IN ALL', 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
+# the first chip is the headline: the TOTAL, big; what is new in this release is only a small line under it
+chips = [str(PLANT_COUNT) + ' PLANTS!\n15 new in ' + VERSION, 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
 cf = fit('', 23)
 LH = 27
 EX = 0     # no spray-painted '+' any more: the list says VERSUS+
-wid = lambda c: max(d.textlength(l, font=cf) for l in c.split('\n'))
+BIG, SMALL = ImageFont.truetype(FONT, 56), ImageFont.truetype(FONT, 18)
+wid = lambda c: max(d.textlength(l, font=(BIG if li == 0 else SMALL) if c == chips[0] else cf) for li, l in enumerate(c.split('\n')))
 total = sum(wid(c) + 44 for c in chips) + EX + 18 * (len(chips) - 1)
 cx = W / 2 - total / 2 - 44
 cy = 466
@@ -198,7 +200,7 @@ for ci, c in enumerate(chips):
     ex = EX if c == chips[-1] else 0
     w = wid(c) + 44 + ex
     lines = c.split('\n')
-    h = 46 + LH * (len(lines) - 1)
+    h = 100 if ci == 0 else 46 + LH * (len(lines) - 1)
     top = cy - (h - 46) / 2
     chip = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     cd = ImageDraw.Draw(chip)
@@ -206,7 +208,10 @@ for ci, c in enumerate(chips):
                           outline=(110, 50, 6, 255) if ci == 0 else (22, 80, 30, 255), width=3)
     canvas.alpha_composite(chip)
     d = ImageDraw.Draw(canvas)
-    for li, line in enumerate(lines):
+    if ci == 0:
+        d.text((cx + w / 2, top + 40), lines[0], font=BIG, fill=(150, 30, 6), anchor='mm')
+        d.text((cx + w / 2, top + 79), lines[1], font=SMALL, fill=(110, 40, 6), anchor='mm')
+    for li, line in enumerate(lines if ci else []):
         d.text((cx + (w - ex) / 2, top + h / 2 + (li - (len(lines) - 1) / 2) * LH + 1), line, font=cf, fill=(110, 40, 6) if ci == 0 else (22, 80, 30), anchor='mm')
     cx += w + 18
 
