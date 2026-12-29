@@ -143,6 +143,17 @@ kiwi = frame('thornwhip', 'idle')
 ghostp = frame('jackolantern', 'idle')
 
 
+# hypno cards first, so the title is drawn over them and no card can hide a letter
+hypno_group(canvas, [('ConeheadZombie', 100, -5, 52, 78), ('Zombie', 100, 4, 142, 72),
+                     ('FlagZombie', 116, -3, 232, 78),
+                     ('VP31', 80, 4, 74, 162), ('VP34', 80, -4, 166, 168),
+                     ('DancingZombie', 70, 5, 1060, 62), ('FootballZombie', 70, -5, 1132, 68),
+                     ('VP20', 84, 4, 1204, 70),
+                     ('YetiZombie', 70, -4, 1098, 132), ('Zomboni', 70, 5, 1170, 138),
+                     ('ZombieBobsledTeam', 70, -4, 1242, 132),
+                     ('Gargantuar', 60, 4, 1200, 200), ('VP30', 60, -5, 1258, 206)])
+
+
 # ---------- text ----------
 d = ImageDraw.Draw(canvas)
 
@@ -214,15 +225,6 @@ for ci, c in enumerate(chips):
     for li, line in enumerate(lines if ci else []):
         d.text((cx + (w - ex) / 2, top + h / 2 + (li - (len(lines) - 1) / 2) * LH + 1), line, font=cf, fill=(110, 40, 6) if ci == 0 else (22, 80, 30), anchor='mm')
     cx += w + 18
-
-hypno_group(canvas, [('ConeheadZombie', 100, -5, 52, 78), ('Zombie', 100, 4, 142, 72),
-                     ('FlagZombie', 116, -3, 232, 78),
-                     ('VP31', 84, 4, 92, 190), ('VP34', 84, -4, 188, 196),
-                     ('DancingZombie', 70, 5, 1060, 62), ('FootballZombie', 70, -5, 1132, 68),
-                     ('VP20', 84, 4, 1204, 70),
-                     ('YetiZombie', 70, -4, 1098, 132), ('Zomboni', 70, 5, 1170, 138),
-                     ('ZombieBobsledTeam', 70, -4, 1242, 132),
-                     ('Gargantuar', 60, 4, 1200, 200), ('VP30', 60, -5, 1258, 206)])
 
 # five more of the new plants ride an angled conveyor belt in the lower right, in front of the right-hand plants
 belt_group(canvas, 1086, 656, 410, 38, 13,
