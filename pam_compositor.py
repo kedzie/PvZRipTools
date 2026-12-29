@@ -14,7 +14,7 @@ import os
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageStat
 
 
 def to_matrix6(t):
@@ -70,6 +70,32 @@ SKIP_IMAGE_SUFFIX = os.environ.get("PAM_SKIP_IMAGE_SUFFIX", "")
 IMAGE_DROP = json.loads(os.environ.get("PAM_IMAGE_DROP") or "{}")
 
 
+# Muzzle / impact smoke ships in the atlases as a flat 50% (or 40%) grey silhouette; painted as it is, it is a solid grey
+# blob over the plant (Apple Mortar, Banana, Bombegranate, Coconut Cannon, Lava Guava, Pepperpult, Ultomato). PvZ2 does not
+# show it that way, and the PAM carries no colour or blend flag for it, so it is drawn as pale, see-through smoke.
+SMOKE_COLOR = (235, 235, 235)
+SMOKE_ALPHA = 0.4
+
+
+def is_smoke_puff(crop):
+    """One flat mid-grey shape: equal channels, no shading, and a solid interior. Soft-edged ones are mostly edge, so a
+    smaller solid part (>= 7%) is enough when it is perfectly flat."""
+    if crop.width < 40 or crop.height < 25:
+        return False
+    solid = crop.getchannel("A").point(lambda v: 255 if v > 240 else 0)
+    stat = ImageStat.Stat(crop.convert("RGB"), solid)
+    share = stat.count[0] / (crop.width * crop.height)
+    if share < 0.07:
+        return False
+    flatness = 10 if share >= 0.15 else 3
+    return max(stat.mean) - min(stat.mean) < 4 and 100 < stat.mean[0] < 160 and max(stat.stddev) < flatness
+
+
+def pale_smoke(crop):
+    alpha = crop.getchannel("A").point(lambda v: int(v * SMOKE_ALPHA))
+    return Image.merge("RGBA", [Image.new("L", crop.size, c) for c in SMOKE_COLOR] + [alpha])
+
+
 class PamAsset:
     SKIP_SPRITE_NAMES = {"_custom"}
 
@@ -95,6 +121,8 @@ class PamAsset:
             return None, None
         ax, ay, aw, ah = rect
         crop = self.atlas.crop((ax, ay, ax + aw, ay + ah))
+        if is_smoke_puff(crop):
+            crop = pale_smoke(crop)
         local_mat = to_matrix6(img.get("transform"))
         return crop, local_mat
 
