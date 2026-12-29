@@ -748,6 +748,12 @@ namespace PvZRip.Editor
                     ForceLoop($"{effects}/crit", "animation");
                     break;
 
+                case "grapeshot":
+                    // The grape in flight keeps spinning, on its forward clip (the code turns it to its heading).
+                    SetDefaultState($"{effects}/grape/ac.controller", "animation_forward");
+                    ForceLoop($"{effects}/grape", "animation_forward");
+                    break;
+
             }
         }
 
@@ -965,6 +971,158 @@ namespace PvZRip.Editor
                     RewireExit(controllerPath, "recover", "idle");
                     break;
 
+                // ---- 2026-12-06 round (the next 15 plants) ----
+                case "citron":
+                    // charge (loops into idle when it has played out) -> idle; attack -> recovery -> idle. The bulk default sends every
+                    // one-shot back to idle; only attack's exit is rewired.
+                    RewireExit(controllerPath, "attack", "recovery");
+                    // The default "idle" is the glowing fully-lit orb (the 27 frames after the charge in the PAM); idle2 is his normal face.
+                    // He must not rest in the lit state: recovery -> charge -> idle2, and idle2 holds (loops) until the next attack.
+                    RewireExit(controllerPath, "recovery", "charge");
+                    RewireExit(controllerPath, "charge", "idle2");
+                    ForceLoop(root, "idle2");
+                    ClearTransitions(controllerPath, "idle2");
+                    // The plasma ball's flight is a looping orb.
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", "Citron_Citrus_Orb");
+                    break;
+
+                case "coconutcannon":
+                    // attack -> recover -> recover2 -> idle (the reload animation, the bulk default closes the chain).
+                    RewireExit(controllerPath, "attack", "recover");
+                    RewireExit(controllerPath, "recover", "recover2");
+                    // The coconut's flight is a looping spin.
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", "coconut_projectile");
+                    break;
+
+                case "dandelion":
+                    // attack -> idle (bulk default); the seed's flight is a looping float.
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", "animation");
+                    break;
+
+                case "bowlingbulb":
+                    // The three bulbs (effects bulb1..3, used as projectile skins) are short spin loops.
+                    for (int bulb = 1; bulb <= 3; bulb++)
+                        ForceLoop($"Assets/plantrip/{plantName}/models/default/effects/bulb{bulb}", "animation");
+                    break;
+
+                case "sweetheartsnare":
+                    // The back layer (the vines behind her): idle and idle2 loop; the controller plays idle / attack on it.
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/effects/back", "idle", "idle2");
+                    break;
+
+                // ---- 2026-12-08 round (night 2) ----
+                case "pyroak":
+                    // heal_start -> heal_loop -> loop_end (-> idle, bulk default): the self-heal plays through once.
+                    RewireExit(controllerPath, "heal_start", "heal_loop");
+                    RewireExit(controllerPath, "heal_loop", "loop_end");
+                    break;
+
+                case "banana":
+                    // special (the launch) -> reload -> reload_idle (holds while he reloads; the controller ends it with reload_end -> idle).
+                    RewireExit(controllerPath, "special", "reload");
+                    RewireExit(controllerPath, "reload", "reload_idle");
+                    ForceLoop(root, "reload_idle");
+                    ClearTransitions(controllerPath, "reload_idle");
+                    break;
+
+                case "jackolantern":
+                    // attack_start -> attack_loop (holds while he burns; the controller ends it with attack_end -> idle), and the
+                    // same shape for the out-of-fuel pose.
+                    RewireExit(controllerPath, "attack_start", "attack_loop");
+                    ForceLoop(root, "attack_loop");
+                    ClearTransitions(controllerPath, "attack_loop");
+                    RewireExit(controllerPath, "empty_state_start", "empty_state_loop");
+                    ForceLoop(root, "empty_state_loop");
+                    ClearTransitions(controllerPath, "empty_state_loop");
+                    break;
+
+                case "voltsnapdragon":
+                    // attack_start -> attack_loop (holds while the beam is on; the controller ends it with attack_end -> idle).
+                    RewireExit(controllerPath, "attack_start", "attack_loop");
+                    ForceLoop(root, "attack_loop");
+                    ClearTransitions(controllerPath, "attack_loop");
+                    // The bolt's four strengths: each keeps its own clip for as long as the effect lives (the bulk default would send
+                    // every one of them back to the first).
+                    {
+                        string bolt = $"Assets/plantrip/{plantName}/models/default/projectile";
+                        foreach (var strength in new[] { "projectile1", "projectile2", "projectile3", "projectile4" })
+                        {
+                            ForceLoop(bolt, strength);
+                            ClearTransitions($"{bolt}/ac.controller", strength);
+                        }
+                    }
+                    break;
+
+                case "zoybeanpod":
+                    // The pod grows through four stages: each transition leads into the next stage's loop; the last one opens the pod
+                    // (-> idle, bulk default) and the controller starts the growth again.
+                    RewireExit(controllerPath, "transition", "idle2");
+                    RewireExit(controllerPath, "transition2", "idle3");
+                    RewireExit(controllerPath, "transition3", "idle4");
+                    ForceLoop(root, "idle", "idle2", "idle3", "idle4");
+                    ClearTransitions(controllerPath, "idle2");
+                    ClearTransitions(controllerPath, "idle3");
+                    ClearTransitions(controllerPath, "idle4");
+                    break;
+
+                case "buttercup":
+                    // The butter puddle: animation3 (30 frames) is its resting loop (the code plays it directly).
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/effects/butter", "animation3");
+                    break;
+
+                case "missile_toe":
+                    // special (the launch) -> reload -> reload_idle (holds while she reloads; the controller ends it) -> [controller]
+                    // reload_end -> idle (bulk default).
+                    RewireExit(controllerPath, "special", "reload");
+                    RewireExit(controllerPath, "reload", "reload_idle");
+                    ForceLoop(root, "reload_idle");
+                    ClearTransitions(controllerPath, "reload_idle");
+                    // The missile's flight is a looping glow.
+                    ForceLoop($"Assets/plantrip/{plantName}/models/default/projectile", "animation");
+                    // The hit effect is the same 120-frame PAM as the flight: animation..animation3 are the falling meteor, animation4..6 the
+                    // frost explosion (a ring, a cloud, a fade). The bulk default starts on "animation" and sends every clip back to it, so
+                    // the blast only ever replayed the meteor. Start on the explosion, chain 4 -> 5 -> 6 and hold the faded last frame
+                    // (the code removes the effect).
+                    {
+                        string hit = $"Assets/plantrip/{plantName}/models/default/projectile_hit/ac.controller";
+                        SetDefaultState(hit, "animation4");
+                        RewireExit(hit, "animation4", "animation5");
+                        RewireExit(hit, "animation5", "animation6");
+                        ClearTransitions(hit, "animation6");
+                    }
+                    break;
+
+                case "devourbloom":
+                    // attack_ready -> attack_ready_loop (holds open; the controller ends it with attack or attack_close -> idle);
+                    // attack -> attack_end (OwnerDie removes her).
+                    RewireExit(controllerPath, "attack_ready", "attack_ready_loop");
+                    ForceLoop(root, "attack_ready_loop");
+                    ClearTransitions(controllerPath, "attack_ready_loop");
+                    RewireExit(controllerPath, "attack", "attack_end");
+                    break;
+
+                case "vamporcini":
+                    // attack_start -> attack_loop (holds while the drain lasts; the controller ends it with attack_end) -> full_sleep ->
+                    // sleep_end -> idle (bulk default).
+                    RewireExit(controllerPath, "attack_start", "attack_loop");
+                    ForceLoop(root, "attack_loop");
+                    ClearTransitions(controllerPath, "attack_loop");
+                    RewireExit(controllerPath, "attack_end", "full_sleep");
+                    RewireExit(controllerPath, "full_sleep", "sleep_end");
+                    break;
+
+                case "sakura":
+                    // attack_start -> attack_loop (holds while she slices; the controller ends it with attack_end -> idle, bulk default).
+                    RewireExit(controllerPath, "attack_start", "attack_loop");
+                    ForceLoop(root, "attack_loop");
+                    ClearTransitions(controllerPath, "attack_loop");
+                    break;
+
+                case "electricblueberry":
+                    // Only the first idle of the first stage is imported (idle1_1); every clip returns to it.
+                    SetDefaultState(controllerPath, "idle1_1");
+                    break;
+
                 // ---- 2026-12-03 round ----
                 case "guacodile":
                     // idle default (loops), attack (the spit) -> idle, special2 (the leap, the controller removes the
@@ -1177,7 +1335,14 @@ namespace PvZRip.Editor
         {
             foreach (var label in labels)
             {
-                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{clipRoot}/{label}/{label}.anim");
+                string clipPath = $"{clipRoot}/{label}/{label}.anim";
+                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
+                if (clip == null && File.Exists(clipPath))
+                {
+                    // Freshly written by the importer in this same run: the asset database has not seen it yet.
+                    AssetDatabase.ImportAsset(clipPath, ImportAssetOptions.ForceSynchronousImport);
+                    clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
+                }
                 if (clip == null)
                 {
                     Debug.LogError($"[PvZBundleBuilder] Could not find clip '{label}' under {clipRoot} to force looping.");
@@ -1501,6 +1666,18 @@ namespace PvZRip.Editor
         // Opt-in on purpose: shipped plants keep their clips untouched.
         static readonly Dictionary<string, Func<string, bool>> LaunchEventPlants = new Dictionary<string, Func<string, bool>>
         {
+            // ---- 2026-12-08 round (night 2) ----
+            { "cornfettipopper", l => l == "attack" },
+            { "akee", l => l == "attack" },
+            { "grapeshot", l => l == "attack" },
+            { "empeach", l => l == "attack" },
+            { "lemonaid", l => l == "sungenerate" || l == "healing" },
+            { "perfshroom", l => l == "attack" },
+            { "phatbeets", l => l == "attack" },
+            { "thornwhip", l => l.StartsWith("attack") },
+            { "magnifying_grass", l => l.StartsWith("attack") },
+            { "voltsnapdragon", l => l == "attack_start" },
+            { "znakelily", l => l == "attack" },
             { "dusklobber", l => l == "attack" },
             // Two shots per cycle: "attack" then "attack2", each with its own use_action; the
             // damage tiers have their own attack clips ("attack_damage1", ...).
@@ -1593,6 +1770,20 @@ namespace PvZRip.Editor
             { "hotdate", l => l == "death" },
             { "kiwibeast", l => l.StartsWith("attack_stage") },
             { "ghostpepper", l => l.StartsWith("attack_start") || l == "Fade_out" },
+            // 2026-12-06 round (the next 15 plants): the use_action / use_special of the attack clips. Headbutter Lettuce: attack and attack2
+            // (his two bashes). Bowling Bulb: special, special2, special3 (the three bulbs). Sakura, Sweetheart Snare, Vamporcini and Missile Toe
+            // have none (their effects are timed by their controllers).
+            { "hocus_crocus", l => l == "attack" },
+            { "headbutter_lettuce", l => l.StartsWith("attack") },
+            { "electricblueberry", l => l == "attack" },
+            { "boingsetta", l => l == "attack" },
+            { "citron", l => l == "attack" },
+            { "dandelion", l => l == "attack" },
+            { "bowlingbulb", l => l.StartsWith("special") },
+            { "buttercup", l => l == "attack" },
+            { "coconutcannon", l => l == "attack" },
+            { "devourbloom", l => l == "attack" },
+            { "lightningreed", l => l == "attack" },
         };
 
         // Plants whose launch events come ONLY from the listed PAM commands (not from use_action*/use_special).
@@ -1652,6 +1843,9 @@ namespace PvZRip.Editor
         // animation has played out. plant -> clip label.
         static readonly Dictionary<string, string> OwnerDieClips = new Dictionary<string, string>
         {
+            { "empeach", "attack" },
+            { "grapeshot", "attack" },
+            { "perfshroom", "attack" },
             { "goldbloom", "attack" },
             { "chillypepper", "attack" },
             // A trailing * matches every clip whose label starts with the text before it.
@@ -1670,6 +1864,8 @@ namespace PvZRip.Editor
             { "puffball", "attack" },
             { "hotdate", "death" },
             { "ghostpepper", "Fade_out" },
+            // 2026-12-06 round: Devour Bloom is spent when her bite has played out.
+            { "devourbloom", "attack_end" },
             // (Lava Guava: its OwnerDie sits on lava_end, added by ApplyPlantAnimatorFixes - that clip has no sound manifest entry.)
         };
 
@@ -1767,6 +1963,21 @@ namespace PvZRip.Editor
         // controller exit transition). ~60 of the ~65 MB of source PNGs.
         static readonly Dictionary<string, string[]> ExcludedPlantLabels = new Dictionary<string, string[]>
         {
+            // ---- 2026-12-08 round (night 2) ----
+            { "cornfettipopper", new[] { "plantfood", "water" } },
+            { "empeach", new[] { "plantfood", "water" } },
+            { "lemonaid", new[] { "plantfood", "recover", "recover2", "water" } },
+            { "perfshroom", new[] { "water" } },
+            { "phatbeets", new[] { "plantfood", "water" } },
+            { "thornwhip", new[] { "plantfood", "water" } },
+            { "magnifying_grass", new[] { "plantfood_on", "plantfood", "plantfood_off", "water" } },
+            { "pyroak", new[] { "plantfood", "water" } },
+            { "akee", new[] { "plantfood", "water" } },
+            { "banana", new[] { "plantfood", "water" } },
+            { "jackolantern", new[] { "water", "idle_zen", "idle2_zen" } },
+            { "znakelily", new[] { "plantfood", "water" } },
+            { "voltsnapdragon", new[] { "plantfood", "water" } },
+            { "zoybeanpod", new[] { "water" } },
             { "endurian", new[] { "armor", "armor2", "attack_start", "attack_loop", "attack_end" } },
             // 2026-11-25 round (Nightshade is imported with ALL its PAM clips): only what the mod can play.
             // Chard Guard: the "idle2_*"/"idle3_*" fidgets (idle3 snores, with a voice line that would repeat on every loop) and the tube pose.
@@ -1812,6 +2023,22 @@ namespace PvZRip.Editor
             { "hotdate", new[] { "plantfood_on", "plantfood", "plantfood_off", "water" } },
             { "kiwibeast", new[] { "idle_stage1_2", "idle_stage1_3", "idle_stage2_2", "idle_stage2_3", "idle_stage3_2", "idle_stage3_3", "plantfood_stage3", "water" } },
             { "ghostpepper", new[] { "idle2", "idle2_fade1", "idle2_fade2", "plantfood_start", "plantfood_loop", "plantfood_end", "plantfood_start_fade1", "plantfood_start_fade2", "water" } },
+            // 2026-12-06 round (the next 15 plants): only what the mod can play (no Plant Food, no tube pose, no idle fidgets).
+            { "hocus_crocus", new[] { "idle2", "idle3", "plantfood_start", "plantfood_loop", "plantfood_end", "water" } },
+            { "headbutter_lettuce", new[] { "idle2", "idle3", "plantfood_on", "plantfood_loop", "plantfood_off", "water" } },
+            { "electricblueberry", new[] { "idle1_2", "idle2_1", "idle2_2", "idle2_3", "idle2_4", "idle3_1", "idle3_2", "idle3_3", "idle4_1", "idle4_2", "idle4_3", "plantfood", "water" } },
+            { "devourbloom", new[] { "idle2", "plantfood_on", "plantfood_off", "plantfood_replicate_attack", "water" } },
+            { "boingsetta", new[] { "idle2", "restore", "idle3", "idle4", "water" } },
+            { "vamporcini", new[] { "full_idle", "pf_start", "pf_loop", "pf_end", "death", "water" } },
+            { "sweetheartsnare", new[] { "idle_preview", "idle2", "plantfood_on", "water" } },
+            { "citron", new[] { "plantfood", "water" } },
+            { "dandelion", new[] { "idle2", "plantfood_on", "plantfood", "plantfood_end", "special_attack_start", "special_attack_idle_loop", "special_attack_spawn_ready", "water" } },
+            { "sakura", new[] { "idle2", "plantfood", "special_attack_start", "special_attack_idle_loop", "special_attack_spawn_ready", "water" } },
+            { "missile_toe", new[] { "idle2", "ready_idle", "plantfood", "water" } },
+            { "coconutcannon", new[] { "idle2", "idle3", "plantfood", "water" } },
+            { "bowlingbulb", new[] { "plantfood_on", "plantfood_idle", "plantfood1", "plantfood2", "plantfood3", "water" } },
+            { "lightningreed", new[] { "idle2", "idle3", "idle4", "plantfood", "water" } },
+            { "buttercup", new[] { "idle2", "plantfood", "water" } },
         };
 
         // Plants whose PAM sounds are NOT baked into their clips (BakeSoundEventsForPlant leaves them out).
@@ -1837,6 +2064,14 @@ namespace PvZRip.Editor
         static readonly Dictionary<string, (string clip, int frame, int wem)[]> HandBakedSounds =
             new Dictionary<string, (string, int, int)[]>
             {
+                // Volt Snapdragon: the PAM's Attack_Start sound plays on frame 0; its bank also holds a roar (261756302)
+                // that no PAM frame asks for. It goes on the mouth-open frame (use_action, +15). Chosen by ear.
+                // Both are listed because this step replaces every PlaySound on the clip.
+                { "voltsnapdragon", new[]
+                    {
+                        ("plant/attack_start/attack_start.anim", 0, 30627921),
+                        ("plant/attack_start/attack_start.anim", 15, 261756302),
+                    } },
                 { "tumbleweed", new[]
                     {
                         ("projectile/animation3/animation3.anim", 1, 961886938),

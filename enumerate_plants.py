@@ -21,6 +21,11 @@ NAME_ALIASES = {
     "MURKADAMIA_NUT": "Murkadamia",       # group drops "Nut"
     "VINE_BLASTBERRY": "Blastberry",      # group drops "Vine"
     "SUNFLOWER_TWIN": "TwinSunflower",    # word order swapped
+    "CORNFETTIPOPPER": "Cornfetti",       # group drops "Popper"
+    "EMPEACH": "EMPea",                   # group "EMPea"
+    "PERFSHROOM": "PerfumeShroom",
+    "PHATBEETS": "PhatBeet",
+    "THORNWHIP": "Thorwhip",              # typo in the game's own group/atlas name
     "DAZEY_CHAIN": "Reincarnation",       # internal codename, found via PLANTTYPES.RTON's
                                            # PlantResourceGroups - bears no resemblance to the plant name
 }
@@ -39,6 +44,9 @@ BNK_NAME_OVERRIDES = {
     "ICEBURG": "ICEBERGLETTUCE",         # shares bonkchoy-era Iceberg Lettuce's bank
     "ZOYBEANPOD": "ZOYBEAN",
     "CHILLYPEPPER": "CHILIPEPPER",
+    "LEMONAID": "LEMONAIDE",
+    "PHATBEETS": "PHATBEET",
+    "ROTORUTABAGA": "ROTORUTBEGA",
 }
 
 # Two parallel PAM trees exist - INITIAL/PLANT (121 plants, base app content)

@@ -28,6 +28,7 @@ BNK_EXTRACT = TOOLS_DIR / "bnk_extract.py"
 sys.path.insert(0, str(TOOLS_DIR))
 from bnk_extract import extract_bnk  # noqa: E402
 import plant_sounds  # noqa: E402
+import check_roof
 
 
 def to_windows_path(p: Path) -> str:
@@ -37,25 +38,48 @@ def to_windows_path(p: Path) -> str:
 
 
 def run_popstudio_decode_pam(pam_file: Path):
+    """Decodes a PAM to <name>.pam.json beside it (once: an existing decode is reused).
+
+    PopStudio's console build does not exit after the job (it sits reading the closed stdin), and killing
+    the WSL-side wrapper leaves the Windows process behind - dozens of them once made the PC crawl. So it
+    is started from PowerShell, which waits for the finished file and then stops that process itself."""
+    out = Path(str(pam_file)[:-4] + ".pam.json")
+    if out.exists() and out.stat().st_mtime >= pam_file.stat().st_mtime and _is_json(out):
+        return out
     win_path = to_windows_path(pam_file)
-    cmd = f'cmd.exe /c "{POPSTUDIO_EXE} {win_path} 180 < NUL"'
-    subprocess.run(["bash", "-c", f"timeout 8 {cmd}"], capture_output=True, text=True)
-    out = pam_file.with_suffix("").with_suffix(".pam.json") if False else Path(
-        str(pam_file)[:-4] + ".pam.json"
+    win_out = to_windows_path(out)
+    ps = (
+        f"$p = Start-Process -FilePath '{POPSTUDIO_EXE}' -ArgumentList '\"{win_path}\"','180' -PassThru -WindowStyle Hidden; "
+        f"$p.PriorityClass = 'BelowNormal'; $deadline = (Get-Date).AddSeconds(120); $size = -1; "
+        f"while ((Get-Date) -lt $deadline -and -not $p.HasExited) {{ Start-Sleep -Milliseconds 700; "
+        f"$f = Get-Item -LiteralPath '{win_out}' -ErrorAction SilentlyContinue; "
+        f"if ($f -and $f.Length -gt 0 -and $f.Length -eq $size) {{ break }}; if ($f) {{ $size = $f.Length }} }}; "
+        f"if (-not $p.HasExited) {{ Stop-Process -Id $p.Id -Force }}"
     )
-    if not out.exists():
+    subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], capture_output=True, timeout=150)
+    if not out.exists() or not _is_json(out):
         raise RuntimeError(f"DecodePam did not produce {out}")
     return out
 
 
+def _is_json(path: Path) -> bool:
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            json.load(f)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 def run_pam_compositor(pam_json, resources_json, atlas_png, group_id, out_dir: Path, skip_image_suffix: str = "",
-                       anchor: str = "standing", anchor_clips: str = ""):
+                       anchor: str = "standing", anchor_clips: str = "", anchor_x_shift: float = 0, anchor_median: bool = False, image_drop: dict = None):
     out_dir.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(
         ["python3", str(PAM_COMPOSITOR), str(pam_json), str(resources_json), str(atlas_png), group_id,
          "--all", str(out_dir), "--anchor", anchor],
         capture_output=True, text=True,
-        env={**os.environ, "PAM_SKIP_IMAGE_SUFFIX": skip_image_suffix, "PAM_ANCHOR_CLIPS": anchor_clips},
+        env={**os.environ, "PAM_SKIP_IMAGE_SUFFIX": skip_image_suffix, "PAM_ANCHOR_CLIPS": anchor_clips, "PAM_ANCHOR_X_SHIFT": str(anchor_x_shift), "PAM_ANCHOR_MEDIAN": "1" if anchor_median else "0",
+             "PAM_IMAGE_DROP": json.dumps(image_drop or {})},
     )
     if result.returncode != 0:
         raise RuntimeError(f"pam_compositor failed: {result.stdout}\n{result.stderr}")
@@ -195,7 +219,8 @@ def rip_plant(entry: dict) -> dict:
     compositor_msg = run_pam_compositor(pam_json, entry["resources_json"], entry["atlas_png"],
                                          entry["group_id"], frames_dir,
                                          skip_image_suffix=entry.get("skip_image_suffix", ""),
-                                         anchor_clips=",".join(entry.get("anchor_clips", [])))
+                                         anchor_clips=",".join(entry.get("anchor_clips", [])), anchor_x_shift=entry.get("anchor_x_shift", 0), anchor_median=bool(entry.get("anchor_median", False)),
+                                         image_drop=entry.get("image_drop"))
 
     wem_dir = plant_work / "wem"
     try:
@@ -255,6 +280,11 @@ def rip_plant(entry: dict) -> dict:
                                         export_dir / "frames")
             print(f"    seed packet: {seed_note}")
             seedpacket_ok = True
+            try:
+                import make_cards   # every plant ships the full Bloom & Doom card, not the bare PvZ2 icon
+                print(f"    seed card: {make_cards.card_for_dir(str(export_dir))}")
+            except Exception as card_error:
+                print(f"    seed card FAILED: {card_error}")
         except Exception:
             seedpacket_ok = False
 
@@ -306,10 +336,16 @@ def main():
         names = set(sys.argv[1:])
         targets = [p for p in plants if p["name"] in names]
 
+    # Roof rule (check_roof.py): the plants already in the mod must still agree with their "shot" before anything new is ripped.
+    wrong = check_roof.problems()
+    if wrong:
+        sys.exit("roof rule broken, fix these first:\n  " + "\n  ".join(wrong))
+
     results = []
     failures = []
     for entry in targets:
         try:
+            check_roof.require_shot(entry)   # no default: does its shot clear the roof slope?
             res = rip_plant(entry)
             results.append(res)
             extras = []

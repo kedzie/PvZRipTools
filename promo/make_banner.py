@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.32')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '69'))
+VERSION = os.environ.get('PROMO_VERSION', '1.33')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '84'))
 
 W, H = 1300, 372
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -135,22 +135,22 @@ wasabi = frame('wasabiwhip', 'idle')
 grim = frame('grimrose', 'idle')
 laserb = frame('laserbean', 'idle')
 ultom = frame('ultomato', 'idle3_1')
-# 1.32 (15 new plants, in the 1.31 slots; the idle frame is the first of the clip where a later one has smoke / bubbles)
-thyme = frame('hocus_crocus', 'idle')
-chilib = frame('headbutter_lettuce', 'idle')
-thistle = frame('dandelion', 'idle')
-sling = frame('buttercup', 'idle')
-hammer = frame('boingsetta', 'idle')
-sunb = frame('electricblueberry', 'idle1_1', 0)
-brocc = frame('coconutcannon', 'idle')
-amortar = frame('citron', 'idle2', 0)
-lava = frame('devourbloom', 'idle')
-darti = frame('lightningreed', 'idle')
-puff = frame('sweetheartsnare', 'idle')
-boomb = frame('bowlingbulb', 'idle')
-hdate = frame('sakura', 'idle')
-kiwi = frame('missile_toe', 'idle')
-ghostp = frame('vamporcini', 'idle')
+# 1.33 (15 new plants, in the 1.31 slots; the idle frame is the first of the clip where a later one has smoke / bubbles)
+thyme = frame('akee', 'idle')
+chilib = frame('cornfettipopper', 'idle')
+thistle = frame('magnifying_grass', 'idle')
+sling = frame('lemonaid', 'idle')
+hammer = frame('phatbeets', 'idle')
+sunb = frame('voltsnapdragon', 'idle')
+brocc = frame('banana', 'idle')
+amortar = frame('pyroak', 'idle')
+lava = frame('perfshroom', 'idle')
+darti = frame('grapeshot', 'idle')
+puff = frame('empeach', 'idle')
+boomb = frame('znakelily', 'idle')
+hdate = frame('zoybeanpod', 'idle')
+kiwi = frame('thornwhip', 'idle')
+ghostp = frame('jackolantern', 'idle')
 
 
 def stroked(d, xy, text, font, fill, stroke, sw, shadow=0):
@@ -193,7 +193,7 @@ def build(with_text, out, title=True):
                 place(canvas, prep(im, int(h * 1.5)), 375 + k * 66, 398 if k % 2 else 354, col, **kw)
         # the last chip is the game-mode list, on two lines (it now also names the 100x conveyor belt)
         # the first chip is the headline: the TOTAL, big; what is new in this release is only a small line under it
-        chips = [str(PLANT_COUNT) + ' PLANTS!\n15 new in ' + VERSION, 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
+        chips = [str(PLANT_COUNT) + ' PLANTS!\n15 new in ' + VERSION, 'PLANT FOOD:\nPLANT IT TWICE!', 'HYPNO ZOMBIES, VASEBREAKER,\n100X CONVEYOR BELTS']
         cf = ImageFont.truetype(FONT, 16 if title else 19)
         LH = 18 if title else 21
         EX = 0     # no spray-painted '+' any more: the list says VERSUS+
@@ -233,6 +233,8 @@ def build(with_text, out, title=True):
                              ('Zomboni', 58, 5, 1092 - (0 if title else 30), 46), ('ZombieBobsledTeam', 58, -4, 1148 - (0 if title else 30), 50),
                              ('VP31', 66, 4, 1204 - (0 if title else 30), 46), ('VP34', 66, -4, 1260 - (0 if title else 30), 50),
                              ('Gargantuar', 58, -4, 896 - (0 if title else 30), 128), ('VP30', 58, 5, 952 - (0 if title else 30), 134)])
+        if title:   # again, on top: the zombie cards at the right otherwise hide the "2"
+            stroked(ImageDraw.Draw(canvas), (W / 2, 136), 'COLLECTION 2', ImageFont.truetype(FONT, 88), (255, 232, 70), (110, 50, 6), 7, 7)
         # three more of the new plants ride an angled conveyor belt in the lower right (drawn last, on top)
         belt_group(canvas, 1172, 334, 290, 22, 9,
                    [(ghostp, 62, (190, 230, 255), dict(glow=14, glow_alpha=0.85), 0.27), (hdate, 70, (255, 130, 160), {}, 0.52),

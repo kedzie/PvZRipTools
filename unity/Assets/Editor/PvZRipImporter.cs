@@ -229,6 +229,93 @@ namespace PvZRip.Editor
             return l.Contains("idle") || l.Contains("water") || l.Contains("loop");
         }
 
+        // ---- GPU texture compression (opt-in) --------------------------------------------------------------
+        // Unity only GPU-compresses a texture whose width AND height are multiples of 4, and the compositor's tight
+        // crops come out at sizes like 149x187, so every frame has always shipped as raw RGBA32 (4 bytes a pixel).
+        // If D:/PvZ2RipTest/build_texcomp.txt exists, its first line picks a mode and each frame is first padded
+        // (transparent pixels added on the top and right, so the bottom-left stays put; the pivot fraction is
+        // rescaled so the anchor does not move) up to a multiple of 4:
+        //   pad     pad only; Unity's default "Normal Quality" compression then applies (DXT5)
+        //   hq      pad + High Quality compression (BC7, the same 1 byte a pixel as DXT5, far fewer block artefacts)
+        //   crunch  pad + Normal Quality DXT5 with Crunch (smallest on disk, lossy, slower to load)
+        // No file = the old behaviour, byte for byte.
+        const string TexCompFile = "D:/PvZ2RipTest/build_texcomp.txt";
+        static string texCompMode;
+
+        static string TexCompMode
+        {
+            get
+            {
+                if (texCompMode == null)
+                {
+                    texCompMode = "";
+                    if (File.Exists(TexCompFile))
+                    {
+                        var line = File.ReadAllLines(TexCompFile).Select(l => l.Trim().ToLowerInvariant()).FirstOrDefault(l => l.Length > 0);
+                        if (!string.IsNullOrEmpty(line)) texCompMode = line;
+                        Debug.Log($"[PvZRipImporter] build_texcomp.txt present - texture mode '{texCompMode}'");
+                    }
+                }
+                return texCompMode;
+            }
+        }
+
+        static void ApplyTextureCompression(TextureImporter importer)
+        {
+            string mode = TexCompMode;
+            if (mode == "") return;
+            importer.mipmapEnabled = false;
+            switch (mode)
+            {
+                case "hq":
+                    importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                    importer.crunchedCompression = false;
+                    break;
+                case "crunch":
+                    importer.textureCompression = TextureImporterCompression.Compressed;
+                    importer.crunchedCompression = true;
+                    importer.compressionQuality = 75;
+                    break;
+                default: // "pad"
+                    importer.textureCompression = TextureImporterCompression.Compressed;
+                    importer.crunchedCompression = false;
+                    break;
+            }
+        }
+
+        static void CopyFrame(string src, string dst, ref (float px, float py) pivot)
+        {
+            if (TexCompMode == "")
+            {
+                File.Copy(src, dst, true);
+                return;
+            }
+
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                tex.LoadImage(File.ReadAllBytes(src));
+                int w = tex.width, h = tex.height;
+                int pw = (w + 3) & ~3, ph = (h + 3) & ~3;
+                if (pw == w && ph == h)
+                {
+                    File.Copy(src, dst, true);
+                    return;
+                }
+
+                var padded = new Texture2D(pw, ph, TextureFormat.RGBA32, false);
+                padded.SetPixels32(new Color32[pw * ph]);               // all transparent
+                padded.SetPixels32(0, 0, w, h, tex.GetPixels32());      // original at the bottom-left
+                File.WriteAllBytes(dst, padded.EncodeToPNG());
+                Object.DestroyImmediate(padded);
+                pivot = (pivot.px * w / pw, pivot.py * h / ph);
+            }
+            finally
+            {
+                Object.DestroyImmediate(tex);
+            }
+        }
+
         // Renders one animated sub-object (plant / projectile / projectile_hit): reads
         // manifest.tsv, imports each frame as a pivot-aligned Sprite directly under
         // <objectRoot>/<label>/, builds one looping AnimationClip per label, an
@@ -279,7 +366,10 @@ namespace PvZRip.Editor
                 {
                     string src = Path.Combine(framesDir, label, filename);
                     string dst = $"{labelDir}/{filename}";
-                    File.Copy(src, dst, true);
+                    string key = $"{label}/{filename}";
+                    var pivot = frameInfo[key];
+                    CopyFrame(src, dst, ref pivot);
+                    frameInfo[key] = pivot;
                 }
             }
             AssetDatabase.Refresh();
@@ -294,6 +384,7 @@ namespace PvZRip.Editor
                     importer.textureType = TextureImporterType.Sprite;
                     importer.spriteImportMode = SpriteImportMode.Single;
                     importer.alphaIsTransparency = true;
+                    ApplyTextureCompression(importer);
 
                     var settings = new TextureImporterSettings();
                     importer.ReadTextureSettings(settings);

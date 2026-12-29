@@ -65,6 +65,10 @@ def mat_invert(m):
 # images whose name ends with it. Default off - every other plant renders exactly as before.
 SKIP_IMAGE_SUFFIX = os.environ.get("PAM_SKIP_IMAGE_SUFFIX", "")
 
+# Art parts to draw lower than the PAM places them (plants.json "image_drop": {"<w>x<h>": px}, matched on the end of the image name).
+# Zoybean Pod: the full pod's leaves sit half way up its side, while the growth stages and the flash silhouettes wear them at the base.
+IMAGE_DROP = json.loads(os.environ.get("PAM_IMAGE_DROP") or "{}")
+
 
 class PamAsset:
     SKIP_SPRITE_NAMES = {"_custom"}
@@ -147,6 +151,10 @@ class PamAsset:
                 if crop is None:
                     continue
                 final_mat = mat_mul(world_mat, img_local_mat)
+                if IMAGE_DROP:
+                    name = self.pam["image"][resource]["name"].split("|")[0]
+                    drop = next((px for suffix, px in IMAGE_DROP.items() if name.endswith("_" + suffix)), 0)
+                    final_mat = tuple(final_mat[:5]) + (final_mat[5] + drop,)
                 leaves.append((final_mat, layer.get("color"), crop))
         return leaves
 
@@ -263,6 +271,8 @@ class PamAsset:
                     first_frame_bbox = bbox
 
         center_x = (first_frame_bbox[0] + first_frame_bbox[2]) / 2.0 if first_frame_bbox else None
+        if center_x is not None:
+            center_x += float(os.environ.get("PAM_ANCHOR_X_SHIFT", "0") or 0)   # plants.json "anchor_x_shift": lopsided art (Pepper-pult's bowl)
 
         def counts_for_anchor(label):
             return not any(label.lower().startswith(p) for p in anchor_ignore_label_prefixes)
@@ -278,7 +288,12 @@ class PamAsset:
             standing = [bboxes[gi][3] for lbl, gi in counted
                         if (lbl.lower() in only if only else "idle" in lbl.lower())]
             if standing:
-                lowest = max(standing)
+                if os.environ.get("PAM_ANCHOR_MEDIAN") == "1":
+                    # plants.json "anchor_median": the resting pose, not the one frame of a fidget / toe-tap / glow that reaches lowest
+                    standing.sort()
+                    lowest = standing[len(standing) // 2]
+                else:
+                    lowest = max(standing)
             elif counted:
                 lowest = bboxes[counted[0][1]][3]  # no idle clip: the planted pose (first frame)
         elif counted:

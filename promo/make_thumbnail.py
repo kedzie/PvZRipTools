@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.32')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '69'))
+VERSION = os.environ.get('PROMO_VERSION', '1.33')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '84'))
 
 W, H = 1280, 720
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -125,22 +125,22 @@ canvas = bg.copy()
 
 fire = frame('firepeashooter', 'idle')
 bamboo = frame('bamboospartan', 'idle')
-# 1.32: the 15 new plants (the idle frame is the first of the clip where a later one has smoke / bubbles)
-thyme = frame('hocus_crocus', 'idle')
-chilib = frame('headbutter_lettuce', 'idle')
-thistle = frame('dandelion', 'idle')
-sling = frame('buttercup', 'idle')
-hammer = frame('boingsetta', 'idle')
-sunb = frame('electricblueberry', 'idle1_1', 0)
-brocc = frame('coconutcannon', 'idle')
-amortar = frame('citron', 'idle2', 0)
-lava = frame('devourbloom', 'idle')
-darti = frame('lightningreed', 'idle')
-puff = frame('sweetheartsnare', 'idle')
-boomb = frame('bowlingbulb', 'idle')
-hdate = frame('sakura', 'idle')
-kiwi = frame('missile_toe', 'idle')
-ghostp = frame('vamporcini', 'idle')
+# 1.33: the 15 new plants (the idle frame is the first of the clip where a later one has smoke / bubbles)
+thyme = frame('akee', 'idle')
+chilib = frame('cornfettipopper', 'idle')
+thistle = frame('magnifying_grass', 'idle')
+sling = frame('lemonaid', 'idle')
+hammer = frame('phatbeets', 'idle')
+sunb = frame('voltsnapdragon', 'idle')
+brocc = frame('banana', 'idle')
+amortar = frame('pyroak', 'idle')
+lava = frame('perfshroom', 'idle')
+darti = frame('grapeshot', 'idle')
+puff = frame('empeach', 'idle')
+boomb = frame('znakelily', 'idle')
+hdate = frame('zoybeanpod', 'idle')
+kiwi = frame('thornwhip', 'idle')
+ghostp = frame('jackolantern', 'idle')
 
 
 # ---------- text ----------
@@ -187,7 +187,7 @@ place(canvas, prep(fire, 335), 105, 702, (255, 150, 40), glow=24, glow_alpha=0.7
 
 # chips
 # the first chip is the headline: the TOTAL, big; what is new in this release is only a small line under it
-chips = [str(PLANT_COUNT) + ' PLANTS!\n15 new in ' + VERSION, 'HYPNO ZOMBIES + ZOMBOTANY', 'ADVENTURE, SURVIVAL, MINIGAMES,\nVERSUS+, 100X CONVEYOR BELTS']
+chips = [str(PLANT_COUNT) + ' PLANTS!\n15 new in ' + VERSION, 'PLANT FOOD:\nPLANT IT TWICE!', 'HYPNO ZOMBIES, VASEBREAKER,\n100X CONVEYOR BELTS']
 cf = fit('', 23)
 LH = 27
 EX = 0     # no spray-painted '+' any more: the list says VERSUS+
