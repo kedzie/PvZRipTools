@@ -606,7 +606,7 @@
     "group_id": "PlantCaulipower_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_CAULIPOWER.BNK",
     "projectile": {
-      "alias": "CAULIPOWERPROJECTILEDEFAULT",
+      "alias": "CAULIPOWERDEFAULT",
       "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/CAULIPOWER_PROJECTILE/CAULIPOWER_PROJECTILE.PAM",
       "impact_pam": null
     },
@@ -618,7 +618,12 @@
         128,
         140
       ]
-    }
+    },
+    "shot": "lob",
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "CELERYSTALKER",
@@ -1099,7 +1104,26 @@
         136,
         140
       ]
-    }
+    },
+    "shot": "none",
+    "effects": [
+      {
+        "name": "fence_h",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/ELECTRICCURRANT_GROUNDEFFECT_HORIZONTAL/ELECTRICCURRANT_GROUNDEFFECT_HORIZONTAL.PAM"
+      },
+      {
+        "name": "fence_v",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/ELECTRICCURRANT_GROUNDEFFECT_VERTICAL/ELECTRICCURRANT_GROUNDEFFECT_VERTICAL.PAM"
+      },
+      {
+        "name": "zap",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/ELECTRICCURRANT_HIT/ELECTRICCURRANT_HIT.PAM"
+      }
+    ],
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "ELECTRICI_TEA",
@@ -1128,7 +1152,11 @@
     "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/PLANTELECTRICPEEL_1536_00.PNG",
     "group_id": "PlantElectricPeel_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_ELECTRICPEEL.BNK",
-    "projectile": null,
+    "projectile": {
+      "alias": "ELECTRICPEELDEFAULT",
+      "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/EFFECTS/ELECTRICPEEL_PROJECTILE/ELECTRICPEEL_PROJECTILE.PAM",
+      "impact_pam": null
+    },
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -1137,7 +1165,18 @@
         132,
         132
       ]
-    }
+    },
+    "shot": "straight",
+    "effects": [
+      {
+        "name": "spark",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/EFFECTS/ELECTRICPEEL_FX/ELECTRICPEEL_FX.PAM"
+      }
+    ],
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "ELECTRIC_PEASHOOTER",
@@ -1645,7 +1684,12 @@
         159,
         133
       ]
-    }
+    },
+    "shot": "lob",
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "HOCUS_CROCUS",
@@ -1915,7 +1959,12 @@
         132,
         140
       ]
-    }
+    },
+    "shot": "none",
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "INFERNO",
@@ -2322,7 +2371,7 @@
     "projectile": {
       "alias": "METEORFLOWERDEFAULT",
       "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/METEORFLOWER_METEOR/METEORFLOWER_METEOR.PAM",
-      "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/METEORFLOWER_FX/METEORFLOWER_FX.PAM"
+      "impact_pam": null
     },
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
@@ -2332,7 +2381,22 @@
         128,
         141
       ]
-    }
+    },
+    "shot": "lob",
+    "effects": [
+      {
+        "name": "molten",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/METEORFLOWER_MOLTENPOOL/METEORFLOWER_MOLTENPOOL.PAM"
+      },
+      {
+        "name": "blast",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/METEORFLOWER_FX/METEORFLOWER_FX.PAM"
+      }
+    ],
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "MISSILE_TOE",
@@ -2495,7 +2559,12 @@
         169,
         130
       ]
-    }
+    },
+    "shot": "none",
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "PEANUT",
@@ -2881,7 +2950,11 @@
     "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/PLANTREDSTINGER_1536_00.PNG",
     "group_id": "PlantRedStinger_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_REDSTINGER.BNK",
-    "projectile": null,
+    "projectile": {
+      "alias": "STINGERDEFAULT",
+      "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/EFFECTS/REDSTINGER_PROJECTILE/REDSTINGER_PROJECTILE.PAM",
+      "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/EFFECTS/REDSTINGER_PROJECTILE_HIT/REDSTINGER_PROJECTILE_HIT.PAM"
+    },
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -2890,7 +2963,12 @@
         205,
         142
       ]
-    }
+    },
+    "shot": "straight",
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "REPEATER",
@@ -3158,7 +3236,18 @@
         148,
         142
       ]
-    }
+    },
+    "shot": "none",
+    "effects": [
+      {
+        "name": "overlay",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/SHRINKING_VIOLET_ATTACK_OVERLAY/SHRINKING_VIOLET_ATTACK_OVERLAY.PAM"
+      }
+    ],
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "SLINGPEA",
@@ -3306,7 +3395,18 @@
         186,
         141
       ]
-    }
+    },
+    "shot": "none",
+    "effects": [
+      {
+        "name": "flare",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/SOLAR_TOMATO_EFFECT/SOLAR_TOMATO_EFFECT.PAM"
+      }
+    ],
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "SOURSHOT",
@@ -3526,9 +3626,9 @@
     "group_id": "PlantStrawburst_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_STRAWBURST.BNK",
     "projectile": {
-      "alias": "STRAWBURSTPROJECTILELARGE",
+      "alias": "STRAWBURSTPROJECTILESMALL",
       "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/STRAWBURST_PROJECTILES/STRAWBURST_PROJECTILES.PAM",
-      "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/STRAWBURST_PROJECTILES/STRAWBURST_PROJECTILES.PAM"
+      "impact_pam": null
     },
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
@@ -3538,7 +3638,12 @@
         173,
         141
       ]
-    }
+    },
+    "shot": "lob",
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "STUNION",
@@ -3808,7 +3913,26 @@
         164,
         134
       ]
-    }
+    },
+    "shot": "none",
+    "effects": [
+      {
+        "name": "tongue_base",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/TOADSTOOL_TONGUE_PROJECTILE_BASE/TOADSTOOL_TONGUE_PROJECTILE_BASE.PAM"
+      },
+      {
+        "name": "tongue_tip",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/TOADSTOOL_TONGUE_PROJECTILE_TIP/TOADSTOOL_TONGUE_PROJECTILE_TIP.PAM"
+      },
+      {
+        "name": "tongue_link",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/TOADSTOOL_TONGUE_ROTATING_CONNECTOR/TOADSTOOL_TONGUE_ROTATING_CONNECTOR.PAM"
+      }
+    ],
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "TOMBTANGLER",
@@ -3889,7 +4013,11 @@
     "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/PLANTTURKEYPULT_1536_00.PNG",
     "group_id": "PlantTurkeypult_1536",
     "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_TURKEYPULT.BNK",
-    "projectile": null,
+    "projectile": {
+      "alias": "TURKEYDEFAULT",
+      "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/TURKEYPULT_PROJECTILE/TURKEYPULT_PROJECTILE.PAM",
+      "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/TURKEYPULT_PROJECTILE_HIT/TURKEYPULT_PROJECTILE_HIT.PAM"
+    },
     "seedpacket": {
       "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
       "rect": [
@@ -3898,7 +4026,18 @@
         157,
         126
       ]
-    }
+    },
+    "shot": "lob",
+    "effects": [
+      {
+        "name": "turkey",
+        "pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/TURKEYPULT_TURKEY/TURKEYPULT_TURKEY.PAM"
+      }
+    ],
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   },
   {
     "name": "ULTOMATO",
@@ -4479,5 +4618,61 @@
     ],
     "cs": "Scorchoak",
     "shot": "none"
+  },
+  {
+    "name": "GOOPEASHOOTER",
+    "camel": "GooPeashooter",
+    "pam_file": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/PLANT/GOOPEASHOOTER/GOOPEASHOOTER.PAM",
+    "resources_json": "/mnt/d/PvZ2RipTest/RESOURCES.json",
+    "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/PLANTPOISONPEASHOOTER_1536_00.PNG",
+    "group_id": "PlantPoisonPeashooter_1536",
+    "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_POISONPEASHOOTER.BNK",
+    "projectile": {
+      "alias": "POISONPEADEFAULT",
+      "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/INITIAL/EFFECTS/GOOPEASHOOTER_PROJECTILES/GOOPEASHOOTER_PROJECTILES.PAM",
+      "impact_pam": null
+    },
+    "seedpacket": {
+      "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
+      "rect": [
+        1627,
+        2672,
+        132,
+        113
+      ]
+    },
+    "shot": "straight",
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
+  },
+  {
+    "name": "ROTORUTABAGA",
+    "camel": "Rotobaga",
+    "pam_file": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/PLANT/ROTORUTABAGA/ROTORUTABAGA.PAM",
+    "resources_json": "/mnt/d/PvZ2RipTest/RESOURCES.json",
+    "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/PLANTXSHOT_1536_00.PNG",
+    "group_id": "PlantXShot_1536",
+    "bnk": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/SOUNDBANKS/PLANT_ROTORUTBEGA.BNK",
+    "projectile": {
+      "alias": "XSHOTSHOT",
+      "attached_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/EFFECTS/ROTORUTABAGA_PROJECTILE1/ROTORUTABAGA_PROJECTILE1.PAM",
+      "impact_pam": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/IMAGES/768/FULL/EFFECTS/ROTORUTABAGA_PROJECTILE_HIT/ROTORUTABAGA_PROJECTILE_HIT.PAM"
+    },
+    "seedpacket": {
+      "atlas_png": "/mnt/d/PvZ/ReverseEngineering/PvZ2-OBB-Rip/pvz2_original_unpacked/ATLASES/UI_SEEDPACKETS_1536_00.PNG",
+      "rect": [
+        316,
+        1319,
+        153,
+        140
+      ]
+    },
+    "shot": "straight",
+    "anchor_clips": [
+      "idle"
+    ],
+    "anchor_median": true
   }
 ]

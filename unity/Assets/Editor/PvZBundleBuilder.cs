@@ -741,6 +741,7 @@ namespace PvZRip.Editor
         static void ApplyEffectAnimatorFixes(string plantName)
         {
             string effects = $"Assets/plantrip/{plantName}/models/default/effects";
+            string shot = $"Assets/plantrip/{plantName}/models/default/projectile";
             switch (plantName)
             {
                 case "dartichoke":
@@ -752,6 +753,58 @@ namespace PvZRip.Editor
                     // The grape in flight keeps spinning, on its forward clip (the code turns it to its heading).
                     SetDefaultState($"{effects}/grape/ac.controller", "animation_forward");
                     ForceLoop($"{effects}/grape", "animation_forward");
+                    break;
+
+                // ---- batch 11 (2027-01-01): shots that loop, and the clips that are not first in their PAM ----
+                case "caulipower":
+                    ForceLoop($"{shot}", "animation");
+                    break;
+
+                case "rotorutabaga":
+                    ForceLoop($"{shot}", "animation");
+                    break;
+
+                case "redstinger":
+                    ForceLoop($"{shot}", "animation");
+                    break;
+
+                case "goopeashooter":
+                    SetDefaultState($"{shot}/ac.controller", "projectile_t1");
+                    ForceLoop($"{shot}", "projectile_t1");
+                    break;
+
+                case "strawburst":
+                    SetDefaultState($"{shot}/ac.controller", "projectile1");
+                    ForceLoop($"{shot}", "projectile1", "projectile2", "projectile3");
+                    break;
+
+                case "turkeypult":
+                    ForceLoop($"{shot}", "animation");
+                    ForceLoop($"{effects}/turkey", "walk", "eat");
+                    SetDefaultState($"{effects}/turkey/ac.controller", "born");
+                    RewireExit($"{effects}/turkey/ac.controller", "born", "walk");
+                    ClearTransitions($"{effects}/turkey/ac.controller", "walk", "eat");
+                    break;
+
+                case "heathseeker":
+                    ForceLoop($"{shot}", "projectile_t1");
+                    SetDefaultState($"{shot}/ac.controller", "projectile_t1");
+                    break;
+
+                case "meteorflower":
+                    ForceLoop($"{shot}", "animation");
+                    SetDefaultState($"{effects}/molten/ac.controller", "spawn");
+                    RewireExit($"{effects}/molten/ac.controller", "spawn", "loop");
+                    ForceLoop($"{effects}/molten", "loop");
+                    ClearTransitions($"{effects}/molten/ac.controller", "loop");
+                    break;
+
+                case "electricpeel":
+                    ForceLoop($"{shot}", "electricpeel_projectile");
+                    break;
+
+                case "electriccurrant":
+                    ForceLoop($"{effects}/fence_h", "animation");
                     break;
 
             }
@@ -767,6 +820,68 @@ namespace PvZRip.Editor
 
             switch (plantName)
             {
+                // ---- batch 11 (2027-01-01) ----
+                case "toadstool":
+                    // The gulp leads into the chewing hold; the controller leaves it for idle.
+                    RewireExit(controllerPath, "attack_swallow", "attack_loop chew");
+                    ForceLoop(root, "attack_open_loop", "attack_loop chew");
+                    ClearTransitions(controllerPath, "attack_open_loop", "attack_loop chew");
+                    break;
+
+                case "caulipower":
+                    SetDefaultState(controllerPath, "idle1_1");
+                    RewireExit(controllerPath, "attack", "idle1_1");
+                    break;
+
+                case "redstinger":
+                    // One idle per column form: the back one is the default, the other two are held by the controller.
+                    SetDefaultState(controllerPath, "idle1_1");
+                    RewireExit(controllerPath, "attack1", "idle1_1");
+                    RewireExit(controllerPath, "attack2", "idle2_1");
+                    SetStateSpeed(controllerPath, "attack1", 1.3f);
+                    break;
+
+                case "goopeashooter":
+                    // The clip (1.6 s) is longer than the firing interval: played a little faster so no shot is lost.
+                    SetStateSpeed(controllerPath, "attack", 1.3f);
+                    break;
+
+                case "shrinking_violet":
+                    // 6.4 s as drawn; she goes off on contact.
+                    SetStateSpeed(controllerPath, "attack", 2.5f);
+                    break;
+
+                case "electricpeel":
+                    // Throws, stands bare while the peel is out, then the controller plays the catch.
+                    RewireExit(controllerPath, "attack", "attack2");
+                    ForceLoop(root, "attack2");
+                    ClearTransitions(controllerPath, "attack2");
+                    break;
+
+                case "parsnip":
+                    ForceLoop(root, "attack_run");
+                    ClearTransitions(controllerPath, "attack_run");
+                    break;
+
+                case "strawburst":
+                    SetDefaultState(controllerPath, "stage1_idle");
+                    RewireExit(controllerPath, "stage1_transform", "stage2_idle");
+                    RewireExit(controllerPath, "stage2_transform", "stage3_idle");
+                    RewireExit(controllerPath, "stage1_attack", "stage1_cooldown");
+                    RewireExit(controllerPath, "stage2_attack", "stage1_cooldown");
+                    RewireExit(controllerPath, "stage3_attack", "stage1_cooldown");
+                    RewireExit(controllerPath, "stage1_spawn", "stage1_idle");
+                    ForceLoop(root, "stage1_cooldown");
+                    ClearTransitions(controllerPath, "stage1_cooldown");
+                    break;
+
+                case "electriccurrant":
+                case "heathseeker":
+                    RewireExit(controllerPath, "attack_start", "attack_loop");
+                    ForceLoop(root, "attack_loop");
+                    ClearTransitions(controllerPath, "attack_loop");
+                    break;
+
                 // ---- The six original CC2 plants (re-imported at 30 fps 2026-11-22). Their hand fixes used to
                 // live in per-plant Build<Plant>Bundle/Fix* methods run once in the Editor; the same fixes are
                 // applied here so a fresh ImportPlantFull reproduces them. ----
@@ -1407,6 +1522,20 @@ namespace PvZRip.Editor
             AssetDatabase.SaveAssets();
         }
 
+        static void SetStateSpeed(string controllerPath, string stateName, float speed)
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
+            var state = controller != null ? FindState(controller, stateName) : null;
+            if (state == null)
+            {
+                Debug.LogError($"[PvZBundleBuilder] No state '{stateName}' in {controllerPath}");
+                return;
+            }
+            state.speed = speed;
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+        }
+
         static void SetDefaultState(string controllerPath, string stateName)
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
@@ -1666,6 +1795,17 @@ namespace PvZRip.Editor
         // Opt-in on purpose: shipped plants keep their clips untouched.
         static readonly Dictionary<string, Func<string, bool>> LaunchEventPlants = new Dictionary<string, Func<string, bool>>
         {
+            // ---- batch 11 (2027-01-01) ----
+            { "caulipower", l => l == "attack" },
+            { "rotorutabaga", l => l == "attack" },
+            { "redstinger", l => l == "attack1" || l == "attack2" },
+            { "goopeashooter", l => l == "attack" },
+            { "parsnip", l => l == "attack" },
+            { "solar_tomato", l => l == "attack" },
+            { "shrinking_violet", l => l == "attack" },
+            { "turkeypult", l => l == "attack" },
+            { "meteorflower", l => l == "attack" },
+            { "electricpeel", l => l == "attack" },
             // ---- 2026-12-08 round (night 2) ----
             { "cornfettipopper", l => l == "attack" },
             { "akee", l => l == "attack" },
@@ -1807,6 +1947,8 @@ namespace PvZRip.Editor
         static readonly Dictionary<string, Dictionary<string, int>> ExtraLaunchFrames =
             new Dictionary<string, Dictionary<string, int>>
         {
+            // Electric Peel: no marker on "attack"; the peel leaves his hands at +20.
+            { "electricpeel", new Dictionary<string, int> { { "attack", 20 } } },
             { "springbean", new Dictionary<string, int> { { "attack2", 9 } } },
             // Puffball: the "attack" clip (17 frames) flashes white from frame 12, the cloud bursts there (frame 11 = the swelling's last).
             { "puffball", new Dictionary<string, int> { { "attack", 11 } } },
@@ -1819,6 +1961,8 @@ namespace PvZRip.Editor
         static readonly Dictionary<string, string> ExtraLaunchCommands = new Dictionary<string, string>
         {
             { "stallia", "freeze" },
+            // Red Stinger's PAM names its firing frames use_attack.
+            { "redstinger", "use_attack" },
             // Lava Guava: the puddle appears on the PAM's spawn_lava command (+91), after the eruption (use_special, +66).
             { "lavaguava", "spawn_lava" },
             // Ghost Pepper: the blast of Fade_out is the PAM's death_explosion command (+32).
@@ -1884,6 +2028,22 @@ namespace PvZRip.Editor
 
         static readonly Dictionary<string, float> SampleRateOverrides = new Dictionary<string, float>
         {
+            // ---- batch 11 (2027-01-01) ----
+            { "toadstool", 30f },
+            { "caulipower", 30f },
+            { "rotorutabaga", 30f },
+            { "redstinger", 30f },
+            { "goopeashooter", 30f },
+            { "impear", 30f },
+            { "parsnip", 30f },
+            { "strawburst", 30f },
+            { "electriccurrant", 30f },
+            { "solar_tomato", 30f },
+            { "shrinking_violet", 30f },
+            { "turkeypult", 30f },
+            { "heathseeker", 30f },
+            { "meteorflower", 30f },
+            { "electricpeel", 30f },
             { "primal_wallnut", 30f },
             { "peanut", 30f },
             { "peapod", 30f },
@@ -1963,6 +2123,21 @@ namespace PvZRip.Editor
         // controller exit transition). ~60 of the ~65 MB of source PNGs.
         static readonly Dictionary<string, string[]> ExcludedPlantLabels = new Dictionary<string, string[]>
         {
+            // ---- batch 11 (2027-01-01): no Plant Food or water clips ----
+            { "toadstool", new[] { "idle_plantfood", "pantfood_grab", "plantfood", "plantfood_end", "plantfood_loop chew", "plantfood_open_loop", "plantfood_swallow", "water" } },
+            { "caulipower", new[] { "plantfood_end", "plantfood_loop", "plantfood_loop2", "plantfood_start", "water" } },
+            { "redstinger", new[] { "end_plantfood1", "end_plantfood2", "end_plantfood3", "loop_plantfood1", "loop_plantfood2", "loop_plantfood3", "plantfood1", "plantfood2", "plantfood3", "water" } },
+            { "impear", new[] { "plantfood", "water" } },
+            { "parsnip", new[] { "plantfood_end", "plantfood_pop", "plantfood_run", "water" } },
+            { "strawburst", new[] { "plantfood", "plantfood_off", "plantfood_on", "water" } },
+            { "electriccurrant", new[] { "plantfood_end", "plantfood_loop", "plantfood_start", "water" } },
+            { "shrinking_violet", new[] { "plantfood", "water" } },
+            { "turkeypult", new[] { "plantfood_end", "plantfood_loop", "plantfood_start", "water" } },
+            { "heathseeker", new[] { "water" } },
+            { "rotorutabaga", new[] { "plantfood_on", "water" } },
+            { "goopeashooter", new[] { "plantfood", "water" } },
+            { "meteorflower", new[] { "plantfood", "recover_end", "recover_loop", "recover_start", "water" } },
+            { "electricpeel", new[] { "attack_plantfood", "plantfood", "plantfood1", "water" } },
             // ---- 2026-12-08 round (night 2) ----
             { "cornfettipopper", new[] { "plantfood", "water" } },
             { "empeach", new[] { "plantfood", "water" } },

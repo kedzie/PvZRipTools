@@ -161,6 +161,7 @@ def exported(prefab, plant, label):
 # The plants whose overlay is just PvZ2's Plant Food clips: prefab -> (plants.json name, "state:label[*]>..."). A "*" loops
 # (the mod plays "off" to end it). Sounds are the clips' own PlaySample commands, baked on the same frames.
 AUTO = {
+    "ultomato": ("ULTOMATO", "on:plantfood"),
     "primal_peashooter": ("PRIMAL_PEASHOOTER", "loop:plantfood*"),
     "electric_peashooter": ("ELECTRIC_PEASHOOTER", "on:plantfood"),
     "sourshot": ("SOURSHOT", "on:pf"),
@@ -495,6 +496,18 @@ def main():
     only = set(sys.argv[1:])
     if not only:
         shutil.rmtree(OUT, ignore_errors=True)
+
+    if not only or "peapod" in only:
+        p = Prefab("peapod")
+        p.state("on", rendered(p, "PEAPOD", "plantfood_on"), next_state="loop")
+        # The clips have no PlaySample: the normal launch sound on each of the five use_action frames of "plantfood".
+        bnk = Path(PLANTS["PEAPOD"]["bnk"])
+        throw = plant_sounds.resolve_sample("Play_Throw", bnk)[0]
+        wem = throw["sounds"][0]
+        sounds = [(f, "PEAPOD", wem, throw["banks"][str(wem)]) for f in (15, 47, 79, 111, 143)]
+        p.state("loop", rendered(p, "PEAPOD", "plantfood"), next_state="off", sounds=sounds)
+        p.state("off", rendered(p, "PEAPOD", "plantfood_off"))
+        p.save()
 
     if not only or "megagatling" in only:
         p = Prefab("megagatling")

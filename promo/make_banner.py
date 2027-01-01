@@ -7,8 +7,8 @@ from logo_ribbon import ref_ribbon, BRIANNE
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 # Release being promoted (override with PROMO_VERSION / PROMO_PLANTS)
-VERSION = os.environ.get('PROMO_VERSION', '1.33')
-PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '84'))
+VERSION = os.environ.get('PROMO_VERSION', '1.36')
+PLANT_COUNT = int(os.environ.get('PROMO_PLANTS', '99'))
 
 W, H = 1300, 372
 A = os.environ.get('PLANTRIP_A', '/mnt/d/PvZ/ReverseEngineering/AssetBundle-UnityProject/Assets/plantrip')   # local-only ripped plant frames
@@ -135,22 +135,22 @@ wasabi = frame('wasabiwhip', 'idle')
 grim = frame('grimrose', 'idle')
 laserb = frame('laserbean', 'idle')
 ultom = frame('ultomato', 'idle3_1')
-# 1.33 (15 new plants, in the 1.31 slots; the idle frame is the first of the clip where a later one has smoke / bubbles)
-thyme = frame('akee', 'idle')
-chilib = frame('cornfettipopper', 'idle')
-thistle = frame('magnifying_grass', 'idle')
-sling = frame('lemonaid', 'idle')
-hammer = frame('phatbeets', 'idle')
-sunb = frame('voltsnapdragon', 'idle')
-brocc = frame('banana', 'idle')
-amortar = frame('pyroak', 'idle')
-lava = frame('perfshroom', 'idle')
-darti = frame('grapeshot', 'idle')
-puff = frame('empeach', 'idle')
-boomb = frame('znakelily', 'idle')
-hdate = frame('zoybeanpod', 'idle')
-kiwi = frame('thornwhip', 'idle')
-ghostp = frame('jackolantern', 'idle')
+# 1.36: the 15 new plants, in the slots (and under the variable names) of the 1.33 ones
+thyme = frame('strawburst', 'stage3_idle')
+chilib = frame('parsnip', 'idle')
+thistle = frame('rotorutabaga', 'idle')
+sling = frame('redstinger', 'idle1_1')
+hammer = frame('goopeashooter', 'idle')
+sunb = frame('impear', 'idle')
+brocc = frame('meteorflower', 'idle')
+amortar = frame('toadstool', 'idle')
+lava = frame('caulipower', 'idle1_1')
+darti = frame('electriccurrant', 'idle')
+puff = frame('solar_tomato', 'idle')
+boomb = frame('shrinking_violet', 'idle')
+hdate = frame('heathseeker', 'idle')
+kiwi = frame('turkeypult', 'idle')
+ghostp = frame('electricpeel', 'idle')
 
 
 def stroked(d, xy, text, font, fill, stroke, sw, shadow=0):
@@ -193,7 +193,7 @@ def build(with_text, out, title=True):
                 place(canvas, prep(im, int(h * 1.5)), 375 + k * 66, 398 if k % 2 else 354, col, **kw)
         # the last chip is the game-mode list, on two lines (it now also names the 100x conveyor belt)
         # the first chip is the headline: the TOTAL, big; what is new in this release is only a small line under it
-        chips = [str(PLANT_COUNT) + ' PLANTS!\n15 new in ' + VERSION, 'PLANT FOOD:\nPLANT IT TWICE!', 'HYPNO ZOMBIES, VASEBREAKER,\n100X CONVEYOR BELTS']
+        chips = [str(PLANT_COUNT) + ' PLANTS!\n15 new in ' + VERSION, 'PLANT FOOD:\nPLANT IT TWICE!', 'NOW GROW THEM IN\nYOUR ZEN GARDEN!']
         cf = ImageFont.truetype(FONT, 16 if title else 19)
         LH = 18 if title else 21
         EX = 0     # no spray-painted '+' any more: the list says VERSUS+
